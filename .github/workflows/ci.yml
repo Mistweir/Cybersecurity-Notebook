@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: 站点与结构检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 站点可重现（site/index.html 与 Markdown 一致）
+        run: python site/build.py --check
+      - name: 每个目录都有 README 索引
+        run: |
+          python - <<'PY'
+          import os
+          missing = []
+          for base, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in (".git", "site", "node_modules")]
+              if base == ".":
+                  continue
+              if "README.md" not in files:
+                  missing.append(base)
+          if missing:
+              print("缺少 README.md：" + ", ".join(sorted(missing)))
+              raise SystemExit(1)
+          print("目录索引完整")
+          PY
+      - name: 笔记非空
+        run: |
+          python - <<'PY'
+          import glob, os
+          empty = [p for p in glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/*.md")
+                   if os.path.getsize(p) < 20]
+          if empty:
+              print("空笔记：" + ", ".join(empty))
+              raise SystemExit(1)
+          print("笔记非空检查通过")
+          PY
