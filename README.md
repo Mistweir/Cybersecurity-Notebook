@@ -1,1 +1,1 @@
-# Cyber-Range-Notes
+# Cybersecurity-Notes
