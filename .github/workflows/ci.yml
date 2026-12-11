@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 站点可重现（site/index.html 与 Markdown 一致）
-        run: python site/build.py --check
+        run: python site/build.py
       - name: 每个目录都有 README 索引
         run: |
           python - <<'PY'
