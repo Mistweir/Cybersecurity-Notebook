@@ -10,7 +10,7 @@
   "sources": ["README.md", "工具/*.md", "靶场记录/**/*.md"],
   "group_of": {"README.md": "总览", "工具": "工具箱", "靶场记录": "靶场记录"},
   "group_order": ["总览", "工具箱", "靶场记录"],
-  "order": ["README.md", "工具/README.md", "工具/pydictor-社工密码爆破.md", "工具/pydictor-生日与数字字典生成.md", "靶场记录/README.md", "靶场记录/01_Web/01_注入/README.md", "靶场记录/01_Web/02_文件相关/README.md", "靶场记录/01_Web/03_编码与字符集/README.md", "靶场记录/01_Web/04_命令执行/README.md"],
+  "order": ["README.md", "工具/README.md", "工具/pydictor-社工密码爆破.md", "工具/pydictor-生日与数字字典生成.md", "靶场记录/README.md", "靶场记录/01_Web/README.md", "靶场记录/01_Web/01_注入/README.md", "靶场记录/01_Web/02_文件相关/README.md", "靶场记录/01_Web/03_编码与字符集/README.md", "靶场记录/01_Web/04_命令执行/README.md"],
   "stats": [["20+", "篇笔记"], ["4", "个方向"], ["0", "外部依赖"]],
   "hero_art": "<span class=\"c\">// 学习路径</span>\n\n  <span class=\"k\">01 注入</span>   联合查询 · 报错 · 类型判断\n  <span class=\"k\">02 文件</span>   伪协议 · 包含 · 穿越\n  <span class=\"k\">03 编码</span>   Unicode · URL · ROT13\n  <span class=\"k\">04 命令</span>   管道符 · 参数拼接\n\n  <span class=\"c\">payload</span> → <span class=\"c\">复现</span> → <span class=\"k\">笔记</span>",
   "footer": "仅用于授权环境的安全学习与防御研究"
