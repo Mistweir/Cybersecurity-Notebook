@@ -21,7 +21,8 @@ jobs:
           import os
           missing = []
           for base, dirs, files in os.walk("."):
-              dirs[:] = [d for d in dirs if d not in (".git", "site", "node_modules")]
+              dirs[:] = [d for d in dirs
+                         if not d.startswith(".") and d not in ("site", "node_modules")]
               if base == ".":
                   continue
               if "README.md" not in files:
