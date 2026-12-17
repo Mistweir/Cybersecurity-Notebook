@@ -1,5 +1,6 @@
 # Cybersecurity Notebook
 
+[![ci](https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/ci.yml/badge.svg)](https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
 [![notes](https://img.shields.io/badge/notes-20-818cf8)](靶场记录/)
 
