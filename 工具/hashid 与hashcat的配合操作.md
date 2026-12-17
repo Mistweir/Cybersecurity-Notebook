@@ -1,4 +1,4 @@
-**hashid 与 hashcat 的配合操作**
+**hashid 与 hashcat 的配合操作（哈希正则匹配和字典比对）**
 
 
 
