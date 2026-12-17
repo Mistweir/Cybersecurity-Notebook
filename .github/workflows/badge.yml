@@ -1,0 +1,54 @@
+name: badge
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "20 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badge
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    name: 更新笔记数徽章
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 统计笔记数
+        run: |
+          python - <<'PY'
+          import glob, json, os
+          files = glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/**/*.md", recursive=True)
+          notes = [p for p in files if os.path.basename(p) != "README.md"]
+          data = {"schemaVersion": 1, "label": "notes", "message": str(len(notes)), "color": "818cf8"}
+          os.makedirs("badges", exist_ok=True)
+          path = "badges/notes.json"
+          old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+          new = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+          if old != new:
+              open(path, "w", encoding="utf-8", newline="\n").write(new)
+              print("updated:", len(notes))
+          else:
+              print("unchanged:", len(notes))
+          PY
+      - name: 提交变更
+        run: |
+          if git diff --quiet -- badges/notes.json; then
+            echo "没有变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges/notes.json
+          git commit -m "chore: 更新笔记数徽章"
+          git pull --rebase origin main
+          git push
