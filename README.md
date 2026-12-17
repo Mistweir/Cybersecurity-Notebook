@@ -1,11 +1,7 @@
 # Cybersecurity Notebook
 
-[![pages](https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/pages.yml/badge.svg)](https://mistweir.github.io/Cybersecurity-Notebook/)
 [![license: MIT](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
 [![notes](https://img.shields.io/badge/notes-20-818cf8)](靶场记录/)
-
-在线站点：**<https://mistweir.github.io/Cybersecurity-Notebook/>**
-（全文搜索 · 目录导航）
 
 ## 约定
 

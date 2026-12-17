@@ -5,16 +5,11 @@ on:
   pull_request:
 
 jobs:
-  build:
-    name: 站点与结构检查
+  check:
+    name: 目录与笔记检查
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: 站点可重现（site/index.html 与 Markdown 一致）
-        run: python site/build.py
       - name: 每个目录都有 README 索引
         run: |
           python - <<'PY'
@@ -22,7 +17,7 @@ jobs:
           missing = []
           for base, dirs, files in os.walk("."):
               dirs[:] = [d for d in dirs
-                         if not d.startswith(".") and d not in ("site", "node_modules")]
+                         if not d.startswith(".") and d != "node_modules"]
               if base == ".":
                   continue
               if "README.md" not in files:
