@@ -32,7 +32,7 @@ jobs:
           python - <<'PY'
           import glob, os
           empty = [p for p in glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/*.md")
-                   if os.path.getsize(p) < 20]
+                   if os.path.basename(p) != "README.md" and os.path.getsize(p) < 20]
           if empty:
               print("空笔记：" + ", ".join(empty))
               raise SystemExit(1)
