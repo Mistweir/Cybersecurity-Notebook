@@ -23,32 +23,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 统计笔记数
+      - name: 统计笔记数并刷新徽章版本
         run: |
           python - <<'PY'
-          import glob, json, os
+          import glob, json, os, re
           files = glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/**/*.md", recursive=True)
           notes = [p for p in files if os.path.basename(p) != "README.md"]
-          data = {"schemaVersion": 1, "label": "notes", "message": str(len(notes)), "color": "818cf8"}
+          n = len(notes)
           os.makedirs("badges", exist_ok=True)
+          data = {"schemaVersion": 1, "label": "notes", "message": str(n), "color": "818cf8"}
+          new_json = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
           path = "badges/notes.json"
-          old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-          new = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-          if old != new:
-              open(path, "w", encoding="utf-8", newline="\n").write(new)
-              print("updated:", len(notes))
+          old_json = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+          if old_json != new_json:
+              open(path, "w", encoding="utf-8", newline="\n").write(new_json)
+              print("json updated:", n)
           else:
-              print("unchanged:", len(notes))
+              print("json unchanged:", n)
+          readme = open("README.md", encoding="utf-8").read()
+          new_readme = re.sub(r"badges/notes\.json(?:\?v=\d+)?", f"badges/notes.json?v={n}", readme)
+          if new_readme != readme:
+              open("README.md", "w", encoding="utf-8", newline="\n").write(new_readme)
+              print("readme version updated:", n)
+          else:
+              print("readme unchanged")
           PY
       - name: 提交变更
         run: |
-          if git diff --quiet -- badges/notes.json; then
+          if git diff --quiet -- badges/notes.json README.md; then
             echo "没有变化"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add badges/notes.json
+          git add badges/notes.json README.md
           git commit -m "chore: 更新笔记数徽章"
           git pull --rebase origin main
           git push
