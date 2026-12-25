@@ -1,4 +1,4 @@
-**[SWPUCTF 2021 新生赛]easyupload1.0（文件头绕过）**
+**[SWPUCTF 2021 新生赛]easyupload1.0（filename绕过与flag隐藏）**
 
 
 
