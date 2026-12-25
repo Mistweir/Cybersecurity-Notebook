@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/ci.yml/badge.svg)](https://github.com/Mistweir/Cybersecurity-Notebook/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
-[![notes](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Mistweir/Cybersecurity-Notebook/main/badges/notes.json?v=31)](靶场记录/)
+[![notes](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Mistweir/Cybersecurity-Notebook/main/badges/notes.json?v=32)](靶场记录/)
 
 ## 约定
 
