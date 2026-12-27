@@ -80,6 +80,7 @@
 1. 为什么先`sort`再`uniq -c`？
 
    因为`uniq`只合并相邻的重复行，与行号无关。不排序直接`uniq -c`的话会导致被当成多组。
+   排序不是为了“防止合并”，而是为了让相同行相邻，从而能被 uniq 正确合并计数
 
    ```
    awk '{print $1}' sample_access.log | sort | uniq -c
