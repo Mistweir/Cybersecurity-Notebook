@@ -30,11 +30,17 @@ jobs:
       - name: 笔记非空
         run: |
           python - <<'PY'
-          import glob, os
-          empty = [p for p in glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/*.md")
-                   if os.path.basename(p) != "README.md" and os.path.getsize(p) < 20]
+          import os
+          empty = []
+          for base, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if not d.startswith(".") and d != "node_modules"]
+              for name in files:
+                  if name.lower().endswith(".md") and name != "README.md":
+                      path = os.path.join(base, name)
+                      if os.path.getsize(path) < 20:
+                          empty.append(path)
           if empty:
-              print("空笔记：" + ", ".join(empty))
+              print("空笔记：" + ", ".join(sorted(empty)))
               raise SystemExit(1)
           print("笔记非空检查通过")
           PY

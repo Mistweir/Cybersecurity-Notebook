@@ -26,9 +26,15 @@ jobs:
       - name: 统计笔记数并刷新徽章版本
         run: |
           python - <<'PY'
-          import glob, json, os, re
-          files = glob.glob("靶场记录/**/*.md", recursive=True) + glob.glob("工具/**/*.md", recursive=True)
-          notes = [p for p in files if os.path.basename(p) != "README.md"]
+          import json, os, re
+          notes = []
+          for base, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if not d.startswith(".") and d != "node_modules"]
+              notes.extend(
+                  os.path.join(base, name)
+                  for name in files
+                  if name.lower().endswith(".md") and name != "README.md"
+              )
           n = len(notes)
           os.makedirs("badges", exist_ok=True)
           data = {"schemaVersion": 1, "label": "notes", "message": str(n), "color": "818cf8"}
